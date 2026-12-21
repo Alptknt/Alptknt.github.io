@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Oscillator rep-rate calculator",
+    "desc": "Cavity time, repetition rate and the fiber lengths needed to double it, for fiber and free-space segments.",
+    "url": "/Reprate_Calculator/",
+    "tag": "Laser"
+  },
+  {
+    "name": "3D model viewer",
+    "desc": "Drag in a GLB, glTF, STL or OBJ file, then turn, pan and zoom it. The file stays on your computer.",
+    "url": "viewer/",
+    "tag": "CAD"
+  }
+]

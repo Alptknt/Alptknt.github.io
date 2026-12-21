@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D model viewer</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="A drag-and-drop 3D model viewer for GLB, glTF, STL and OBJ files. Drop a file on the dark page, then rotate, pan and zoom it with the mouse or touch, jump to top, front, side or isometric views, and make glowing parts bloom. Works like a simple CAD or glTF preview window in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--bar:#161b24;--ink:#e8ecf2;--dim:#9aa6b8;--line:#2a3242;--acc:#ff6f59}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;background:var(--bar);border-bottom:1px solid var(--line)}
+h1{font:700 20px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;margin:0 8px 0 0}
+#name{color:var(--dim);font-size:14px;flex:1 1 160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+button,label.btn{font:500 14px "IBM Plex Sans",sans-serif;color:var(--ink);background:#222a38;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center}
+button:hover,label.btn:hover{background:#2b3547}
+button:focus-visible,label.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--acc);color:#fff}
+label.btn.primary{background:var(--acc);border-color:var(--acc);color:#1a0d0a}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+main{position:relative;flex:1}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#drop{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;padding:24px}
+#drop div{max-width:520px}
+#drop strong{display:block;font:700 40px/1.05 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;margin-bottom:12px}
+#drop p{color:var(--dim);margin:0}
+#drop[hidden]{display:none}
+main.over{outline:3px dashed var(--acc);outline-offset:-12px}
+#help{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--dim);background:#0d1117cc;padding:6px 10px;border-radius:8px}
+#status{position:absolute;right:12px;bottom:12px;font-size:13px;color:var(--dim);background:#0d1117cc;padding:6px 10px;border-radius:8px}
+#status:empty{display:none}
+#hub{color:var(--dim);font-size:14px;text-decoration:none;padding:8px 0}
+#hub:hover,#hub:focus-visible{color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <a id="hub" href="../">← Lab tools</a>
+  <h1>3D model viewer</h1>
+  <span id="name">No file loaded</span>
+  <nav>
+    <label class="btn primary">Open file<input id="file" type="file" accept=".glb,.gltf,.stl,.obj"></label>
+    <button id="fit">Fit</button>
+    <button id="iso">Iso</button>
+    <button id="top">Top</button>
+    <button id="front">Front</button>
+    <button id="side">Side</button>
+    <button id="up" aria-pressed="false" title="Turn the model if its up axis is Z (some STL exports)">Z up</button>
+    <button id="glow" aria-pressed="true">Glow</button>
+  </nav>
+</header>
+<main id="stage">
+  <canvas id="c"></canvas>
+  <div id="drop"><div><strong>Drop a 3D file here</strong><p>GLB, glTF (single file), STL or OBJ. The file stays on this computer: nothing is uploaded.</p></div></div>
+  <div id="help">Left drag: rotate · Right drag or Shift+drag: pan · Wheel: zoom · Double-click: turn around that point</div>
+  <div id="status"></div>
+</main>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+{
+const $ = id => document.getElementById(id);
+const canvas = $('c'), stage = $('stage');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d1117);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.5;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334055, 0.35));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(1, 2, 1.5); scene.add(sun);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.001, 1000);
+camera.position.set(1, 1, 1);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.screenSpacePanning = true;
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+// threshold above any lit surface: only emissive parts (boosted in show()) bloom
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.45, 0.2, 1.1);
+composer.addPass(bloom); composer.addPass(new OutputPass());
+const holder = new THREE.Group(); scene.add(holder);
+let model = null, zUp = false;
+
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); composer.setSize(w, h); bloom.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+function box(){ return new THREE.Box3().setFromObject(holder); }
+function view(dir){
+  if(!model) return;
+  const b = box(), c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() / 2;
+  const dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.05;
+  controls.target.copy(c);
+  camera.position.copy(c).add(dir.clone().normalize().multiplyScalar(dist));
+  camera.near = dist / 1000; camera.far = dist * 100; camera.updateProjectionMatrix();
+  controls.update();
+}
+const dirs = {iso:new THREE.Vector3(1, 0.8, 1), top:new THREE.Vector3(0, 1, 0.0001), front:new THREE.Vector3(0, 0, 1), side:new THREE.Vector3(1, 0, 0)};
+let lastDir = dirs.iso;
+for(const k in dirs) $(k).addEventListener('click', () => view(lastDir = dirs[k]));
+$('fit').addEventListener('click', () => view(camera.position.clone().sub(controls.target)));
+
+function show(obj, name){
+  if(model){ holder.remove(model); model.traverse(o => { o.geometry?.dispose(); }); }
+  model = obj; holder.add(obj);
+  obj.traverse(o => {
+    if(!o.isMesh) return;
+    for(const m of [].concat(o.material)){
+      if(m.transparent) o.renderOrder = 1;
+      if(m.emissive && m.emissive.getHex() !== 0) m.emissiveIntensity = 2.2;
+    }
+  });
+  $('name').textContent = name; $('drop').hidden = true; $('status').textContent = '';
+  view(lastDir = dirs.iso);
+}
+function plain(geo){
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color:0xb8c0d0, metalness:0.2, roughness:0.55, side:THREE.DoubleSide}));
+}
+function load(file){
+  if(!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  if(!['glb','gltf','stl','obj'].includes(ext)){ $('status').textContent = 'Not a GLB, glTF, STL or OBJ file: ' + file.name; return; }
+  $('status').textContent = 'Reading ' + file.name + ' (' + (file.size / 1e6).toFixed(1) + ' MB)...';
+  const rd = new FileReader();
+  rd.onprogress = e => { if(e.lengthComputable) $('status').textContent = 'Reading ' + Math.round(100 * e.loaded / e.total) + ' %'; };
+  rd.onerror = () => { $('status').textContent = 'Could not read the file.'; };
+  rd.onload = () => {
+    try{
+      if(ext === 'stl') show(plain(new STLLoader().parse(rd.result)), file.name);
+      else if(ext === 'obj') show(new OBJLoader().parse(new TextDecoder().decode(rd.result)), file.name);
+      else new GLTFLoader().parse(rd.result, '', g => show(g.scene, file.name), e => { $('status').textContent = 'Could not open: ' + (e.message || e); });
+    }catch(e){ $('status').textContent = 'Could not open: ' + e.message; }
+  };
+  rd.readAsArrayBuffer(file);
+}
+$('file').addEventListener('change', e => load(e.target.files[0]));
+addEventListener('dragover', e => { e.preventDefault(); stage.classList.add('over'); });
+addEventListener('dragleave', e => { if(!e.relatedTarget) stage.classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); stage.classList.remove('over'); load(e.dataTransfer.files[0]); });
+
+$('up').addEventListener('click', () => {
+  zUp = !zUp; holder.rotation.x = zUp ? -Math.PI / 2 : 0; $('up').setAttribute('aria-pressed', zUp); view(lastDir);
+});
+let glow = true;
+$('glow').addEventListener('click', () => { glow = !glow; bloom.enabled = glow; $('glow').setAttribute('aria-pressed', glow); });
+
+const ray = new THREE.Raycaster();
+canvas.addEventListener('dblclick', e => {
+  if(!model) return;
+  const r = canvas.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
+  const hit = ray.intersectObject(holder, true)[0];
+  if(hit){ const d = hit.point.clone().sub(controls.target); controls.target.add(d); camera.position.add(d); }
+});
+
+resize();
+renderer.setAnimationLoop(() => { controls.update(); composer.render(); });
+}
+</script>
+</body>
+</html>
