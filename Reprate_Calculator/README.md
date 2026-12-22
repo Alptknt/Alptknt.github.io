@@ -1,52 +1,19 @@
-# Oscillator-Reprate Calculator v2.2
+# Oscillator rep-rate calculator v3.0
 
-![Oscillator Diagram](osc_diag01.svg)
+Works out the repetition rate of a fiber laser ring oscillator from its fiber and free-space lengths, on a phone, tablet or PC.
 
-*(Click to view interactive diagram in the web app)*
+Use it online: https://alptknt.github.io/Reprate_Calculator/ (also listed on https://alptknt.github.io/). To run it locally, open `index.html` in a browser.
 
-## 🚀 Overview
+![Screenshot](Screenshot.png)
 
-**Oscillator-Reprate Calculator** is a specialized precision tool designed for laser physicists and optical engineers. It allows for the rapid calculation of fiber laser oscillator properties, specifically focusing on **cavity frequency**, **total time**, and **input/output fiber lengths** required for repetition rate doubling.
+## Use
+- Type each length in mm; a decimal point or comma both work. Enter moves to the next field.
+- The − and + buttons change a length by 10 mm; the up and down arrow keys change it by 1 mm.
+- The frequency stays at the top of the screen. The part you are editing lights up in the drawing.
+- **Target:** enter a rate in MHz to see how much fiber to add or remove. Leave it empty if you don't need it.
+- **Rep-rate doubling:** the extra fiber in the delay arm of each stage, which is half the period of that stage's input.
+- **Group index:** pulse timing uses the group index (about 1.462 for silica fiber near 1 µm), not the refractive index (about 1.45). Versions before 3.0 used 1.4567, so they read about 0.3% higher.
 
-Unlike basic calculators, this tool accounts for the different **refractive indices** of fiber and air, ensuring high-accuracy results for free-space and fiber-coupled segments.
-
-## ✨ Features
-
--   **Precision Calculation**: Computes total cavity time (ns) and frequency (MHz) based on individual fiber segment lengths (mm) and free-space paths.
--   **Refractive Index Support**: Input specific refractive indices ($n_{glass}$ and $n_{air}$) for accurate speed of light calculations ($c/n$).
--   **Reference Table**: Built-in quick reference for common fiber types (CorActive, Fujikura, nLight).
--   **Repetition Rate Doubling**: Automatically calculates the required fiber lengths to achieve $2x, 4x, 8x, 16x$ repetition rates.
--   **Modern Web UI**: A clean, dark-themed responsive interface with real-time updates.
--   **Zero Installation**: Runs entirely in the browser as a single-page application.
-
-## 🛠️ Usage
-
-1.  **Open the App**: Simply open `index.html` in any modern web browser.
-2.  **Configure Constants**:
-    *   Enter the **Refractive Index** for your fiber (e.g., `1.45`).
-    *   Enter the **Refractive Index** for air (e.g., `1.0002`).
-3.  **Input Lengths**:
-    *   Enter the lengths of your fiber segments in **millimeters (mm)**.
-    *   Enter the free-space path length in **millimeters (mm)**.
-4.  **View Results**:
-    *   **Total Time**: The round-trip time of the optical pulse in nanoseconds.
-    *   **Cavity Frequency**: The fundamental frequency of the oscillator in MHz.
-5.  **Multiplier**: Check the bottom table for the exact fiber lengths needed to multiply the repetition rate.
-
-## 📦 Installation & Release
-
-This project is now a **Web Application**. You do not need to install Python or any dependencies.
-
-### Running Locally
-1.  Clone the Lab tools repository (the calculator lives in its `Reprate_Calculator/` folder):
-    ```bash
-    git clone https://github.com/Alptknt/Alptknt.github.io.git
-    ```
-2.  Open `Reprate_Calculator/index.html` in your browser.
-
-### Use it online
-Open https://alptknt.github.io/Reprate_Calculator/ on any computer or phone. It is also listed on the Lab tools page, https://alptknt.github.io/.
-Older versions (v1.0 desktop builds) lived in the retired `Alptknt/Reprate_Calculator` repository.
-*   **v2.0**: The complete Web Application overhaul (HTML/CSS/JS).
-
-![UI Screenshot](Screenshot.png)
+## Files
+- `script.test.js` checks the math: `node script.test.js`.
+- `osc_diag01.svg` is the original hand-drawn cavity diagram, editable in draw.io. The page now uses a drawing inside `index.html`, where the splices on either side of the gain fiber are SP5 and SP6 (both were SP5).

@@ -1,127 +1,139 @@
-// Constants & State
-const C_VACUUM = 299792458; // m/s
-let C_FIBER = C_VACUUM / 1.4567;
-let C_AIR = C_VACUUM / 1.0003;
+const C_MM_PER_NS = 299.792458;
 
-const MULTIPLIERS = [
-    { label: "2x Rep Rate", multiple: 2 },
-    { label: "4x Rep Rate", multiple: 4 },
-    { label: "8x Rep Rate", multiple: 8 },
-    { label: "16x Rep Rate", multiple: 16 },
-    { label: "32x Rep Rate", multiple: 32 }
+const SEGMENTS = [
+    { id: 'wdm', label: 'WDM', mm: 60 },
+    { id: 'wdm_sp3', label: 'WDM to SP3', mm: 120 },
+    { id: 'sp3_a', label: 'SP3 to A', mm: 120 },
+    { id: 'a_b', label: 'A to B (air)', mm: 180, air: true },
+    { id: 'b_sp4', label: 'B to SP4', mm: 120 },
+    { id: 'sp4_sp5', label: 'SP4 to SP5', mm: 200 },
+    { id: 'gain', label: 'Gain fiber', mm: 0 },
+    { id: 'sp6_wdm', label: 'SP6 to WDM', mm: 120 }
 ];
 
-function init() {
+const STEP_MM = 10;
+
+// Phone keypads in many countries only offer a decimal comma.
+function parseNumber(text) {
+    const s = text.trim().replace(',', '.');
+    return s === '' ? NaN : Number(s);
+}
+
+function cavity(fiberMm, airMm, nFiber, nAir) {
+    const fiberNs = fiberMm * nFiber / C_MM_PER_NS;
+    const totalNs = fiberNs + airMm * nAir / C_MM_PER_NS;
+    return { fiberNs, totalNs, mhz: 1000 / totalNs };
+}
+
+// Fiber to add (positive) or remove (negative) to reach the target rate.
+function fiberChange(totalNs, targetMhz, nFiber) {
+    return (1000 / targetMhz - totalNs) * C_MM_PER_NS / nFiber;
+}
+
+// Each doubling stage delays one arm by half the period of its input.
+function delayFiber(totalNs, multiple, nFiber) {
+    return totalNs / multiple * C_MM_PER_NS / nFiber;
+}
+
+if (typeof module !== 'undefined') {
+    module.exports = { parseNumber, cavity, fiberChange, delayFiber };
+} else {
+    start();
+}
+
+function start() {
+    const $ = id => document.getElementById(id);
+
+    $('segments').innerHTML = SEGMENTS.map(s => `
+        <div class="row">
+            <label for="${s.id}">${s.label}<small id="${s.id}_ns"></small></label>
+            <button type="button" data-for="${s.id}" data-step="-${STEP_MM}" aria-label="${s.label}: ${STEP_MM} mm shorter">−</button>
+            <input id="${s.id}" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="${s.mm}">
+            <button type="button" data-for="${s.id}" data-step="${STEP_MM}" aria-label="${s.label}: ${STEP_MM} mm longer">+</button>
+        </div>`).join('');
+
+    const inputs = [...document.querySelectorAll('input')];
+
+    // Reads a field and marks it when the value is unusable.
+    function read(id, min) {
+        const value = parseNumber($(id).value);
+        const ok = Number.isFinite(value) && value >= min;
+        $(id).setAttribute('aria-invalid', !ok);
+        return ok ? value : NaN;
+    }
+
+    function calculate() {
+        const nFiber = read('n_fiber', 1), nAir = read('n_air', 1);
+        let fiberMm = 0, airMm = 0;
+        for (const s of SEGMENTS) {
+            const mm = read(s.id, 0);
+            const ns = mm * (s.air ? nAir : nFiber) / C_MM_PER_NS;
+            $(s.id + '_ns').textContent = Number.isFinite(ns) ? ns.toFixed(5) + ' ns' : '—';
+            if (s.air) airMm += mm; else fiberMm += mm;
+        }
+
+        const { fiberNs, totalNs, mhz } = cavity(fiberMm, airMm, nFiber, nAir);
+        const ok = totalNs > 0;
+        $('freq').textContent = ok ? mhz.toFixed(3) : '—';
+        $('total_ns').textContent = ok ? totalNs.toFixed(5) + ' ns round trip' : '';
+        $('fiber_ns').textContent = ok ? fiberNs.toFixed(5) + ' ns in fiber' : '';
+        $('error').textContent = ok ? '' : totalNs === 0
+            ? 'Enter at least one length.'
+            : 'Check the marked fields: lengths must be 0 or more, indices 1 or more.';
+
+        showTarget(ok, totalNs, fiberMm, nFiber);
+        $('stages').innerHTML = !ok ? '' : [2, 4, 8, 16, 32].map(m => `
+            <tr><th scope="row">${m}x</th><td>${(mhz * m).toFixed(3)}</td><td>${delayFiber(totalNs, m, nFiber).toFixed(3)}</td></tr>`).join('');
+    }
+
+    function showTarget(ok, totalNs, fiberMm, nFiber) {
+        const out = $('target_out');
+        if ($('target').value.trim() === '') {
+            $('target').setAttribute('aria-invalid', false);
+            out.textContent = '';
+            return;
+        }
+        const target = read('target', Number.MIN_VALUE);
+        if (Number.isNaN(target)) { out.textContent = 'Enter a rate above 0'; return; }
+        if (!ok) { out.textContent = ''; return; }
+        const mm = fiberChange(totalNs, target, nFiber);
+        if (mm < -fiberMm) out.textContent = 'Not reachable: the air gap alone is too long';
+        else if (Math.abs(mm) < 0.05) out.textContent = 'On target';
+        else out.textContent = `${mm > 0 ? 'Add' : 'Remove'} ${Math.abs(mm).toFixed(1)} mm of fiber`;
+    }
+
+    function step(input, by) {
+        const now = parseNumber(input.value);
+        input.value = Math.max(0, +((Number.isFinite(now) ? now : 0) + by).toFixed(3));
+        calculate();
+    }
+
+    function highlight(id) {
+        document.querySelectorAll('[data-seg]').forEach(el => el.classList.toggle('on', el.dataset.seg === id));
+    }
+
+    document.addEventListener('input', calculate);
+    document.addEventListener('click', e => {
+        const b = e.target.closest('button[data-step]');
+        if (!b) return;
+        step($(b.dataset.for), Number(b.dataset.step));
+        highlight(b.dataset.for);
+    });
+    document.addEventListener('focusin', e => {
+        if (e.target.matches('input')) e.target.select();
+        highlight(e.target.dataset.for || e.target.id);
+    });
+    document.addEventListener('keydown', e => {
+        if (!e.target.matches('input')) return;
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const next = inputs[inputs.indexOf(e.target) + 1];
+            if (next) next.focus(); else e.target.blur();
+        } else if (e.target.closest('.row') && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+            e.preventDefault();
+            step(e.target, e.key === 'ArrowUp' ? 1 : -1);
+        }
+    });
+
     calculate();
 }
-
-function switchTab(tabName) {
-    // Hide all tabs
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-
-    // Show selected
-    document.getElementById(`${tabName}-tab`).classList.add('active');
-
-    // Find button
-    const btns = document.querySelectorAll('.tab-btn');
-    if (tabName === 'oscillator') btns[0].classList.add('active');
-    else btns[1].classList.add('active');
-}
-
-function calculate() {
-    // Update Constants from Refractive Index
-    const nGlassInput = parseFloat(document.getElementById('n_glass').value);
-    const nAirInput = parseFloat(document.getElementById('n_air').value);
-
-    if (!isNaN(nGlassInput) && nGlassInput > 0) {
-        C_FIBER = C_VACUUM / nGlassInput;
-    }
-    if (!isNaN(nAirInput) && nAirInput > 0) {
-        C_AIR = C_VACUUM / nAirInput;
-    }
-
-    // --- Fiber Calculations ---
-    let totalFiberTimeNs = 0;
-
-    // There are 6 fiber segments: fiber_0 to fiber_5
-    for (let i = 0; i < 6; i++) {
-        const inputEl = document.getElementById(`fiber_${i}`);
-        const outEl = document.getElementById(`out_${i}`);
-
-        let valMm = parseFloat(inputEl.value);
-        if (isNaN(valMm)) valMm = 0;
-
-        // mm -> m
-        const lengthM = valMm / 1000.0;
-
-        // time = distance / speed
-        const timeS = lengthM / C_FIBER;
-        const timeNs = timeS * 1e9;
-
-        outEl.value = timeNs.toFixed(5);
-        totalFiberTimeNs += timeNs;
-    }
-
-    document.getElementById('fiber_total').value = totalFiberTimeNs.toFixed(5);
-
-    // --- Free Space Calculations ---
-    const fsInput = document.getElementById('fs_input');
-    const fsOutput = document.getElementById('fs_output');
-
-    let fsMm = parseFloat(fsInput.value);
-    if (isNaN(fsMm)) fsMm = 0;
-
-    const fsM = fsMm / 1000.0;
-    const fsTimeS = fsM / C_AIR;
-    const fsTimeNs = fsTimeS * 1e9;
-
-    fsOutput.value = fsTimeNs.toFixed(5);
-
-    // --- Totals ---
-    const totalCavityTimeNs = totalFiberTimeNs + fsTimeNs;
-    document.getElementById('cavity_total').innerText = totalCavityTimeNs.toFixed(5);
-
-    let freqMHz = 0;
-    if (totalCavityTimeNs > 0) {
-        freqMHz = 1000.0 / totalCavityTimeNs;
-    }
-    document.getElementById('cavity_freq').innerText = freqMHz.toFixed(3);
-
-    // --- Rep Rate Multiplier Section ---
-    renderMultipliers(freqMHz);
-}
-
-function renderMultipliers(baseFreqMHz) {
-    const container = document.getElementById('multiplier_rows');
-    container.innerHTML = '';
-
-    if (baseFreqMHz <= 0) return;
-
-    const baseFreqHz = baseFreqMHz * 1e6;
-
-    MULTIPLIERS.forEach((item, index) => {
-        const multiplierVal = 2 * Math.pow(2, index);
-        const targetFreqHz = baseFreqHz * multiplierVal;
-
-        // Period = 1 / Freq
-        const periodS = 1.0 / targetFreqHz;
-
-        // Distance = Speed * Time
-        // Speed = C_FIBER
-        const fiberLenM = periodS * C_FIBER;
-        const fiberLenMm = fiberLenM * 1000.0;
-
-        const row = document.createElement('div');
-        row.className = 'multiplier-row';
-        row.innerHTML = `
-            <span>${item.label}</span>
-            <span>${fiberLenMm.toFixed(3)}</span>
-            <span>${(targetFreqHz / 1e6).toFixed(3)}</span>
-        `;
-        container.appendChild(row);
-    });
-}
-
-// Initialize on load
-document.addEventListener('DOMContentLoaded', init);
