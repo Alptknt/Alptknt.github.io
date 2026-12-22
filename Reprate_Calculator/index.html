@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Oscillator Repetition Rate Calculator for Fiber Lasers. Calculate cavity length and frequency.">
+    <title>Oscillator Reprate Calculator v2.2</title>
+    <link rel="icon" type="image/x-icon" href="Lumos_Logo_32x32.ico">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <header>
+        <div class="header-content">
+            <div class="logo-area">
+                <img src="Lumos_Logo_32x32.png" alt="Lumos Laser Logo" class="logo-icon">
+                <h1>Oscillator Reprate Calculator</h1>
+            </div>
+            <div class="version-badge">v2.2</div>
+        </div>
+    </header>
+
+    <main class="app-container">
+
+        <!-- Left Panel: Calculations -->
+        <section class="panel calculation-panel">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('oscillator')">Oscillator Frequency</button>
+                <button class="tab-btn" onclick="switchTab('about')">About</button>
+            </div>
+
+            <div id="oscillator-tab" class="tab-content active">
+
+                <div class="input-group">
+                    <h2>Fiber Cavity Length</h2>
+                    <!-- Added class for wider inputs -->
+                    <div class="fiber-inputs">
+                        <div class="row">
+                            <label>WDM</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="fiber_0" value="60.0" oninput="calculate()">
+                                <span class="unit">mm</span>
+                            </div>
+                            <div class="output-wrapper">
+                                <input type="text" id="out_0" readonly class="output-field">
+                                <span class="unit">ns</span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label>WDM to SP3</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="fiber_1" value="120.0" oninput="calculate()">
+                                <span class="unit">mm</span>
+                            </div>
+                            <div class="output-wrapper">
+                                <input type="text" id="out_1" readonly class="output-field">
+                                <span class="unit">ns</span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label>SP3 to A</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="fiber_2" value="120.0" oninput="calculate()">
+                                <span class="unit">mm</span>
+                            </div>
+                            <div class="output-wrapper">
+                                <input type="text" id="out_2" readonly class="output-field">
+                                <span class="unit">ns</span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label>B to SP4</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="fiber_3" value="120.0" oninput="calculate()">
+                                <span class="unit">mm</span>
+                            </div>
+                            <div class="output-wrapper">
+                                <input type="text" id="out_3" readonly class="output-field">
+                                <span class="unit">ns</span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label>SP4 to SP5</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="fiber_4" value="200.0" oninput="calculate()">
+                                <span class="unit">mm</span>
+                            </div>
+                            <div class="output-wrapper">
+                                <input type="text" id="out_4" readonly class="output-field">
+                                <span class="unit">ns</span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label>SP5 to WDM</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="fiber_5" value="120.0" oninput="calculate()">
+                                <span class="unit">mm</span>
+                            </div>
+                            <div class="output-wrapper">
+                                <input type="text" id="out_5" readonly class="output-field">
+                                <span class="unit">ns</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="total-row highlight-box">
+                        <label>Total Time in Fiber</label>
+                        <div class="result-wrapper">
+                            <input type="text" id="fiber_total" readonly>
+                            <span class="unit">ns</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="input-group">
+                    <h2>Freespace Cavity Length</h2>
+                    <div class="row">
+                        <label>A to B</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="fs_input" value="180.0" oninput="calculate()">
+                            <span class="unit">mm</span>
+                        </div>
+                        <div class="output-wrapper">
+                            <input type="text" id="fs_output" readonly class="output-field">
+                            <span class="unit">ns</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="results-area">
+                    <div class="result-card">
+                        <h3>Total Time in Cavity</h3>
+                        <div class="big-value">
+                            <span id="cavity_total">0.00000</span> <span class="unit">ns</span>
+                        </div>
+                    </div>
+                    <div class="result-card primary">
+                        <h3>Cavity Frequency</h3>
+                        <div class="big-value">
+                            <span id="cavity_freq">0.000</span> <span class="unit">MHz</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- About Tab -->
+            <div id="about-tab" class="tab-content">
+                <h2>About This Software</h2>
+                <p>This software calculates fiber and free-space cavity lengths for oscillator, computes cavity
+                    frequency, and provides fiber lengths for reprate multiplier.</p>
+                <p>Developed and maintained by <strong>Lumos Laser</strong>.</p>
+
+                <div class="links">
+                    <a href="https://github.com/Alptknt/Reprate_Calculator" target="_blank" class="link-btn github">
+                        GitHub Repository
+                    </a>
+                    <a href="https://lumoslaser.com/contact/" target="_blank" class="link-btn website">
+                        Company Website
+                    </a>
+                </div>
+
+                <div class="logo-display">
+                    <img src="Lumos_Laser_Logo_1024x236.png" alt="Lumos Laser Logo">
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Constants & Diagram -->
+        <section class="panel info-panel">
+            <h2>Lightspeed Constants</h2>
+            <div class="constants-grid">
+                <div class="constant-item">
+                    <label>Refrig. Index (n<sub>glass</sub>)</label>
+                    <input type="number" id="n_glass" value="1.4567" step="0.0001" oninput="calculate()">
+                </div>
+                <div class="constant-item">
+                    <label>Refrig. Index (n<sub>air</sub>)</label>
+                    <input type="number" id="n_air" value="1.0003" step="0.0001" oninput="calculate()">
+                </div>
+            </div>
+
+            <div class="reference-box">
+                <h4>Common Fiber Refractive Indices</h4>
+                <div class="scroll-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fiber Brand</th>
+                                <th>Model & Type</th>
+                                <th>n</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>CorActive</td>
+                                <td>Yb-214</td>
+                                <td>~1.457</td>
+                            </tr>
+                            <tr>
+                                <td>Fujikura</td>
+                                <td>SM98-PS-U25D-H</td>
+                                <td>~1.453</td>
+                            </tr>
+                            <tr>
+                                <td>nLight</td>
+                                <td>Passive-10/125-PM</td>
+                                <td>~1.458</td>
+                            </tr>
+                            <tr>
+                                <td>nLight</td>
+                                <td>Yb1200-10/125DC-PM</td>
+                                <td>~1.458</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="diagram-container">
+                <img src="osc_diag01.svg" alt="Oscillator Diagram"
+                    style="max-width: 512px; max-height: 256px; width: 100%; height: auto;">
+            </div>
+
+            <div class="multiplier-section">
+                <h3>Repetition Rate Doubling</h3>
+                <div class="table-header">
+                    <span>Target</span>
+                    <span>Fiber (mm)</span>
+                    <span>Freq (MHz)</span>
+                </div>
+                <div id="multiplier_rows">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
