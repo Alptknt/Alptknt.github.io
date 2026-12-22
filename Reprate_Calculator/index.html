@@ -6,9 +6,7 @@
 <meta name="description" content="Repetition rate of a fiber laser ring oscillator from its fiber and free-space lengths.">
 <title>Oscillator rep-rate calculator</title>
 <link rel="icon" type="image/x-icon" href="Lumos_Logo_32x32.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,15 +15,15 @@
     <h1>Oscillator rep-rate</h1>
 </header>
 
-<div class="result">
-    <div class="result-in">
-        <div class="freq" role="status"><span id="freq">—</span> <small>MHz</small></div>
+<div class="strip">
+    <div class="wrap result">
+        <div class="display freq" role="status"><span id="freq">—</span> <small>MHz</small></div>
         <div class="times"><span id="total_ns"></span><span id="fiber_ns"></span></div>
-        <p id="error" role="alert"></p>
+        <p id="error" class="error" role="alert"></p>
     </div>
 </div>
 
-<main>
+<main class="wrap">
     <section class="lengths" aria-labelledby="h-lengths">
         <h2 id="h-lengths">Lengths</h2>
         <div id="segments"></div>
@@ -111,9 +109,9 @@
     </div>
 </main>
 
-<footer>
+<footer class="wrap">
     <img src="Lumos_Logo_32x32.png" alt="" width="32" height="32">
-    <span>v3.2, developed and maintained by Lumos Laser</span>
+    <span>v3.3, developed and maintained by Lumos Laser</span>
     <a href="https://github.com/Alptknt/Alptknt.github.io/tree/main/Reprate_Calculator">Source</a>
     <a href="https://lumoslaser.com/contact/">Contact</a>
 </footer>

@@ -6,44 +6,34 @@
 <title>3D model viewer</title>
 <link rel="icon" href="data:,">
 <meta name="claude:search" content="A drag-and-drop 3D model viewer for GLB, glTF, STL and OBJ files. Drop a file on the dark page, then rotate, pan and zoom it with the mouse or touch, jump to top, front, side or isometric views, and make glowing parts bloom. Works like a simple CAD or glTF preview window in the browser.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
 <style>
-:root{color-scheme:dark;--bg:#0d1117;--bar:#161b24;--ink:#e8ecf2;--dim:#9aa6b8;--line:#2a3242;--acc:#ff6f59}
-*{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;background:var(--bar);border-bottom:1px solid var(--line)}
-h1{font:700 20px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;margin:0 8px 0 0}
-#name{color:var(--dim);font-size:14px;flex:1 1 160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-nav{display:flex;flex-wrap:wrap;gap:6px}
-button,label.btn{font:500 14px "IBM Plex Sans",sans-serif;color:var(--ink);background:#222a38;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center}
-button:hover,label.btn:hover{background:#2b3547}
-button:focus-visible,label.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
-button[aria-pressed=true]{border-color:var(--acc);color:#fff}
-label.btn.primary{background:var(--acc);border-color:var(--acc);color:#1a0d0a}
+body{overflow:hidden;display:flex;flex-direction:column}
+#name{color:var(--dim);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding-inline:16px}
 #file{position:absolute;opacity:0;width:1px;height:1px}
-main{position:relative;flex:1}
+main{position:relative;flex:1;min-height:0}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #drop{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;padding:24px}
 #drop div{max-width:520px}
-#drop strong{display:block;font:700 40px/1.05 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;margin-bottom:12px}
-#drop p{color:var(--dim);margin:0}
-#drop[hidden]{display:none}
+#drop p{color:var(--dim);margin:12px 0 0}
 main.over{outline:3px dashed var(--acc);outline-offset:-12px}
-#help{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--dim);background:#0d1117cc;padding:6px 10px;border-radius:8px}
-#status{position:absolute;right:12px;bottom:12px;font-size:13px;color:var(--dim);background:#0d1117cc;padding:6px 10px;border-radius:8px}
-#status:empty{display:none}
-#hub{color:var(--dim);font-size:14px;text-decoration:none;padding:8px 0}
-#hub:hover,#hub:focus-visible{color:var(--ink)}
+.notes{position:absolute;inset:auto 16px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;pointer-events:none;color:var(--dim);font-size:14px}
+.notes div{background:#0d1117cc;padding:6px 10px;border-radius:var(--radius)}
+#status{color:var(--ink)}
+#status:empty,.touch{display:none}
+@media (pointer:coarse){.mouse{display:none}.touch{display:inline}}
 </style>
 </head>
 <body>
 <header>
-  <a id="hub" href="../">← Lab tools</a>
+  <a href="../">← Lab tools</a>
   <h1>3D model viewer</h1>
   <span id="name">No file loaded</span>
-  <nav>
+</header>
+<div class="strip">
+  <nav aria-label="Viewer controls">
     <label class="btn primary">Open file<input id="file" type="file" accept=".glb,.gltf,.stl,.obj"></label>
     <button id="fit">Fit</button>
     <button id="iso">Iso</button>
@@ -53,12 +43,14 @@ main.over{outline:3px dashed var(--acc);outline-offset:-12px}
     <button id="up" aria-pressed="false" title="Turn the model if its up axis is Z (some STL exports)">Z up</button>
     <button id="glow" aria-pressed="true">Glow</button>
   </nav>
-</header>
+</div>
 <main id="stage">
   <canvas id="c"></canvas>
-  <div id="drop"><div><strong>Drop a 3D file here</strong><p>GLB, glTF (single file), STL or OBJ. The file stays on this computer: nothing is uploaded.</p></div></div>
-  <div id="help">Left drag: rotate · Right drag or Shift+drag: pan · Wheel: zoom · Double-click: turn around that point</div>
-  <div id="status"></div>
+  <div id="drop"><div><strong class="display">Open or drop a 3D file</strong><p>GLB, glTF (single file), STL or OBJ. The file stays on this device: nothing is uploaded.</p></div></div>
+  <div class="notes">
+    <div id="help"><span class="mouse">Left drag: rotate · Right drag or Shift+drag: pan · Wheel: zoom · Double-click: turn around that point</span><span class="touch">One finger: rotate · Two fingers: pan and zoom</span></div>
+    <div id="status" role="status"></div>
+  </div>
 </main>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
@@ -81,7 +73,8 @@ const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0d1117);
+// --bg (#0d1117) before tone mapping, which would otherwise darken it to near black
+scene.background = new THREE.Color().setRGB(0.01357, 0.01704, 0.02290);
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.5;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x334055, 0.35));

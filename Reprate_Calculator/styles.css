@@ -1,51 +1,26 @@
-:root { color-scheme: dark; --bg: #0d1117; --card: #161b24; --ink: #e8ecf2; --dim: #9aa6b8; --line: #2a3242; --edge: #66738a; --acc: #ff6f59; --cond: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif; }
-* { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 "IBM Plex Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-header, main, footer, .result-in { max-width: 1000px; margin: 0 auto; padding-inline: 16px; }
-a { color: var(--ink); }
-small { font-weight: 400; color: var(--dim); }
-:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
-
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-header a { color: var(--dim); text-decoration: none; padding: 10px 0; }
-h1 { font: 700 18px/1.2 var(--cond); margin: 0; }
-h2 { font: 700 18px/1.2 var(--cond); margin: 0 0 8px; }
-
-/* Stays in view while the lengths are edited. */
-.result { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
-.result-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px; padding-block: 6px 8px; }
-.freq { font: 700 42px/1 var(--cond); white-space: nowrap; }
+/* Only what this tool adds to ../lab.css. */
+.result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px; }
+.freq { white-space: nowrap; }
 .freq small { font-size: 18px; }
 .times { display: flex; flex-wrap: wrap; column-gap: 16px; color: var(--dim); font-size: 14px; }
-#error { flex-basis: 100%; margin: 4px 0 0; color: var(--acc); font-size: 14px; }
-#error:empty { display: none; }
+.error { flex-basis: 100%; }
 
 main { display: grid; gap: 24px; padding-block: 14px 24px; }
 .side { display: grid; gap: 24px; align-content: start; }
 
-input { width: 100%; height: 44px; font: 500 18px "IBM Plex Sans", sans-serif; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: 0 8px; text-align: center; }
-input[aria-invalid="true"] { border: 2px solid var(--acc); }
-.field { position: relative; }
-.field input { text-align: right; padding-right: 38px; }
-.target .field input { padding-right: 48px; }
-.unit { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: var(--dim); font-size: 15px; pointer-events: none; }
-button { height: 44px; font: 500 22px/1 "IBM Plex Sans", sans-serif; color: var(--ink); background: var(--line); border: 0; border-radius: 8px; cursor: pointer; touch-action: manipulation; }
-button:active { background: var(--edge); }
-
 .row { display: grid; grid-template-columns: 1fr 44px 108px 44px; align-items: center; gap: 6px; padding: 3px 0; scroll-margin-top: 90px; }
 .row label { line-height: 1.2; }
-.row small { display: block; font-size: 13px; }
+.row small { display: block; }
+.row button { padding: 0; font-size: 22px; }
 
 .target { display: grid; grid-template-columns: auto 128px 1fr; align-items: center; gap: 12px; }
 .target output { font-weight: 500; }
 .indices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .indices label { display: flex; align-items: center; gap: 8px; }
 
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 6px 0 6px 12px; text-align: right; border-bottom: 1px solid var(--line); }
-th:first-child, td:first-child { padding-left: 0; text-align: left; }
-tbody th { font-weight: 500; }
-thead th { font-weight: 400; font-size: 14px; color: var(--dim); vertical-align: bottom; }
+.target .field input { padding-right: 48px; }
+.indices input { text-align: center; padding: 0 8px; }
+
 details { margin-top: 8px; color: var(--dim); font-size: 14px; }
 summary { padding: 10px 0; cursor: pointer; }
 details p { margin: 0 0 8px; }
@@ -63,11 +38,7 @@ details p { margin: 0 0 8px; }
 .loop .splice { stroke: var(--ink); stroke-width: 2; }
 .names { fill: var(--ink); font-size: 14px; text-anchor: middle; }
 
-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-block: 16px 32px; color: var(--dim); font-size: 14px; }
-footer a { padding: 8px 0; color: var(--dim); }
-
 @media (min-width: 700px) {
     main { grid-template-columns: 1fr 1fr; gap: 32px; }
-    .freq { font-size: 52px; }
     .times { display: grid; text-align: right; }
 }

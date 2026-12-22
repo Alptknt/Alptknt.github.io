@@ -8,9 +8,10 @@ Live at https://alptknt.github.io/ (GitHub Pages, deployed from `main`, root fol
 
 Entry format: `{"name": "...", "desc": "one line", "url": "...", "tag": "Laser"}`. The hub page reads `tools.json`; nothing else needs to change.
 
-Give each tool page a `<a href="../">← Lab tools</a>` link back (or `/` for tools in their own repo).
+Start from the page template in [DESIGN.md](DESIGN.md): it links the shared stylesheet `lab.css` and the header with the link back.
 
 ## Rules
+- Every page follows [DESIGN.md](DESIGN.md).
 - Everything here is public, source included. No company designs, CAD files, internal data or secrets.
 - Static files only (HTML, JS, CSS, images). Files under 100 MB, site under 1 GB.
 - Preview locally with a web server, not by double-clicking: `python -m http.server` in this folder, then http://localhost:8000.

@@ -1,0 +1,64 @@
+/* Shared look of every Lab tools page. The rules behind it are in DESIGN.md. */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@700&family=IBM+Plex+Sans:wght@400;500&display=swap");
+
+:root {
+    color-scheme: dark;
+    --bg: #0d1117;    /* page */
+    --card: #161b24;  /* header, cards, input fields */
+    --line: #2a3242;  /* dividers, button fill */
+    --edge: #66738a;  /* borders of input fields, pressed buttons */
+    --ink: #e8ecf2;   /* text */
+    --dim: #9aa6b8;   /* secondary text, units */
+    --acc: #ff6f59;   /* main action, active item, error */
+    --on-acc: #1a0d0a;
+    --radius: 8px;
+    --sans: "IBM Plex Sans", system-ui, sans-serif;
+    --cond: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+a { color: var(--ink); }
+small { font-size: 14px; font-weight: 400; color: var(--dim); }
+h1, h2 { font: 700 18px/1.2 var(--cond); margin: 0; }
+h2 { margin-bottom: 8px; }
+.display { font: 700 42px/1 var(--cond); }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+/* Page frame: header, strip, content, footer */
+.wrap { max-width: 1000px; margin-inline: auto; padding-inline: 16px; }
+header { display: flex; flex: none; align-items: center; gap: 14px; height: 48px; padding: 0 16px; background: var(--card); border-bottom: 1px solid var(--line); white-space: nowrap; }
+header a { color: var(--dim); text-decoration: none; padding: 12px 0; }
+header a:hover { color: var(--ink); }
+.strip { position: sticky; top: 0; z-index: 1; padding-block: 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
+footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-block: 16px 32px; color: var(--dim); font-size: 14px; }
+footer a { padding: 12px 0; color: var(--dim); }
+
+/* Controls */
+button, .btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 14px; font: 500 16px/1 var(--sans); color: var(--ink); background: var(--line); border: 1px solid transparent; border-radius: var(--radius); cursor: pointer; touch-action: manipulation; }
+button:hover, .btn:hover { border-color: var(--edge); }
+button:active, .btn:active { background: var(--edge); }
+button[aria-pressed="true"] { border-color: var(--acc); }
+.btn:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
+.primary, .primary:active { background: var(--acc); color: var(--on-acc); }
+input { width: 100%; height: 44px; padding: 0 12px; font: 500 18px var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: var(--radius); }
+input::placeholder { color: var(--dim); opacity: 1; }
+input[aria-invalid="true"] { border: 2px solid var(--acc); }
+
+/* Number with its unit inside the field */
+.field { position: relative; }
+.field input { text-align: right; padding: 0 38px 0 8px; }
+.unit { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: var(--dim); font-size: 14px; pointer-events: none; }
+
+.error { margin: 0; color: var(--acc); font-size: 14px; }
+.error:empty { display: none; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 6px 0 6px 12px; text-align: right; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { padding-left: 0; text-align: left; }
+tbody th { font-weight: 500; }
+thead th { font-weight: 400; font-size: 14px; color: var(--dim); vertical-align: bottom; }
+
+@media (min-width: 700px) {
+    .display { font-size: 52px; }
+}

@@ -7,7 +7,7 @@
   },
   {
     "name": "3D model viewer",
-    "desc": "Drag in a GLB, glTF, STL or OBJ file, then turn, pan and zoom it. The file stays on your computer.",
+    "desc": "Drag in a GLB, glTF, STL or OBJ file, then turn, pan and zoom it. The file stays on your device.",
     "url": "viewer/",
     "tag": "CAD"
   }

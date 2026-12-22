@@ -6,36 +6,30 @@
 <title>Lab tools</title>
 <link rel="icon" href="data:,">
 <meta name="description" content="Small browser tools for laser and optics work: calculators and viewers that run in any browser.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lab.css">
 <style>
-:root{color-scheme:dark;--bg:#0d1117;--card:#161b24;--ink:#e8ecf2;--dim:#9aa6b8;--line:#2a3242;--acc:#ff6f59}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:56px 20px 48px}
-h1{font:700 48px/1.05 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;margin:0 0 12px}
-.lead{color:var(--dim);margin:0 0 28px;max-width:60ch}
-#q{width:100%;max-width:420px;font:16px "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:24px}
-#q:focus-visible,a.card:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-a.card{display:flex;flex-direction:column;gap:6px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;min-height:150px}
+#q{max-width:420px}
+main{padding-block:14px 24px}
+.lead{color:var(--dim);margin:0 0 16px;max-width:60ch}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+a.card{display:flex;flex-direction:column;gap:6px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);text-decoration:none}
 a.card:hover{border-color:var(--acc)}
-.tag{font-size:13px;color:var(--acc)}
-.name{font:700 21px/1.2 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif}
-.desc{color:var(--dim);font-size:15px}
-#msg{color:var(--dim)}
-footer{color:var(--dim);font-size:13px;margin-top:40px}
+.tag,.desc,#msg{color:var(--dim)}
+.tag{font-size:14px}
+.name{font:700 18px/1.2 var(--cond)}
 </style>
 </head>
 <body>
-<main>
-  <h1>Lab tools</h1>
-  <p class="lead">Small tools for laser and optics work. They run in the browser; nothing to install.</p>
+<header><h1>Lab tools</h1></header>
+<div class="strip"><div class="wrap">
   <input id="q" type="search" placeholder="Filter tools" aria-label="Filter tools">
+</div></div>
+<main class="wrap">
+  <p class="lead">Small tools for laser and optics work. They run in the browser; nothing to install.</p>
   <div id="list"></div>
-  <p id="msg">Loading the tool list...</p>
-  <footer>Everything on this site is public.</footer>
+  <p id="msg" role="status">Loading the tool list...</p>
 </main>
+<footer class="wrap">Everything on this site is public.</footer>
 <script>
 {
   const list = document.getElementById('list'), msg = document.getElementById('msg'), q = document.getElementById('q');

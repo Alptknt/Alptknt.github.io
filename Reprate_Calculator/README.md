@@ -1,8 +1,8 @@
-# Oscillator rep-rate calculator v3.2
+# Oscillator rep-rate calculator v3.3
 
 Works out the repetition rate of a fiber laser ring oscillator from its fiber and free-space lengths, on a phone, tablet or PC.
 
-Use it online: https://alptknt.github.io/Reprate_Calculator/ (also listed on https://alptknt.github.io/). To run it locally, open `index.html` in a browser.
+Use it online: https://alptknt.github.io/Reprate_Calculator/ (also listed on https://alptknt.github.io/). To run it locally, open `index.html` in a browser (keep the whole repository: the shared look comes from `../lab.css`).
 
 ![Screenshot](Screenshot.png)
 
