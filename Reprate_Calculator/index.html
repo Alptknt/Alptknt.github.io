@@ -27,7 +27,7 @@
 
 <main>
     <section class="lengths" aria-labelledby="h-lengths">
-        <h2 id="h-lengths">Lengths <small>mm</small></h2>
+        <h2 id="h-lengths">Lengths</h2>
         <div id="segments"></div>
     </section>
 
@@ -35,15 +35,15 @@
         <section aria-labelledby="h-target">
             <h2 id="h-target">Target</h2>
             <div class="target">
-                <label for="target">Rate, MHz</label>
-                <input id="target" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="250">
+                <label for="target">Rate</label>
+                <span class="field"><input id="target" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="300.0" aria-describedby="target_unit"><span class="unit" id="target_unit">MHz</span></span>
                 <output id="target_out" for="target"></output>
             </div>
         </section>
 
         <section aria-labelledby="h-cavity">
             <h2 id="h-cavity">Cavity</h2>
-            <svg class="loop" viewBox="0 0 400 232" role="img" aria-label="Ring cavity: WDM, splice 3, collimator A, air gap, collimator B, splice 4, splice 5, gain fiber, splice 6, back to the WDM. A butterfly diode pumps the WDM through splice 1, the SPLP and splice 2.">
+            <svg class="loop" viewBox="0 0 400 232" role="img" aria-label="Ring cavity: WDM, splice 3, collimator A, air gap, collimator B, splice 4, gain fiber, splice 5, back to the WDM. A butterfly diode pumps the WDM through splice 1, the SPLP and splice 2.">
                 <g class="pump">
                     <path d="M166 100H180Q198 100 198 118V164Q198 195 132 195"/>
                     <rect x="64" y="88" width="102" height="24" rx="3"/>
@@ -53,25 +53,23 @@
                     <path data-seg="wdm_sp3" d="M84 200H64A40 40 0 0 1 24 160V118"/>
                     <path data-seg="sp3_a" d="M24 118V76A40 40 0 0 1 64 36H112"/>
                     <path data-seg="a_b" class="air" d="M144 36H256"/>
-                    <path data-seg="b_sp4" d="M288 36H336A40 40 0 0 1 376 76V118"/>
-                    <path data-seg="sp4_sp5" d="M376 118V160A40 40 0 0 1 336 200H328"/>
+                    <path data-seg="b_sp4" d="M288 36H336A40 40 0 0 1 376 76V160A40 40 0 0 1 336 200H328"/>
                     <path data-seg="gain" class="gain" d="M328 200H280A34 34 0 0 1 280 132A34 34 0 0 1 280 200A29 29 0 0 1 280 142A29 29 0 0 1 280 200H222"/>
-                    <path data-seg="sp6_wdm" d="M222 200H132"/>
+                    <path data-seg="sp5_wdm" d="M222 200H132"/>
                     <rect data-seg="wdm" x="84" y="188" width="48" height="24" rx="3"/>
                 </g>
                 <g class="optic">
                     <rect x="112" y="27" width="32" height="18" rx="3"/>
                     <rect x="256" y="27" width="32" height="18" rx="3"/>
                 </g>
-                <path class="splice" d="M19 113l10 10m0-10l-10 10M371 113l10 10m0-10l-10 10M323 195l10 10m0-10l-10 10M217 195l10 10m0-10l-10 10M173 95l10 10m0-10l-10 10M193 157l10 10m0-10l-10 10"/>
+                <path class="splice" d="M19 113l10 10m0-10l-10 10M323 195l10 10m0-10l-10 10M217 195l10 10m0-10l-10 10M173 95l10 10m0-10l-10 10M193 157l10 10m0-10l-10 10"/>
                 <g class="names">
                     <text x="128" y="64">Collimator A</text>
                     <text x="272" y="64">Collimator B</text>
                     <text x="200" y="24">Air</text>
                     <text x="48" y="138">SP3</text>
-                    <text x="352" y="123">SP4</text>
-                    <text x="328" y="223">SP5</text>
-                    <text x="222" y="223">SP6</text>
+                    <text x="328" y="223">SP4</text>
+                    <text x="222" y="223">SP5</text>
                     <text x="280" y="168">Gain</text>
                     <text x="108" y="205">WDM</text>
                     <text x="115" y="105">Butterfly diode</text>
@@ -115,7 +113,7 @@
 
 <footer>
     <img src="Lumos_Logo_32x32.png" alt="" width="32" height="32">
-    <span>v3.0, developed and maintained by Lumos Laser</span>
+    <span>v3.2, developed and maintained by Lumos Laser</span>
     <a href="https://github.com/Alptknt/Alptknt.github.io/tree/main/Reprate_Calculator">Source</a>
     <a href="https://lumoslaser.com/contact/">Contact</a>
 </footer>

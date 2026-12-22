@@ -1,4 +1,4 @@
-# Oscillator rep-rate calculator v3.0
+# Oscillator rep-rate calculator v3.2
 
 Works out the repetition rate of a fiber laser ring oscillator from its fiber and free-space lengths, on a phone, tablet or PC.
 
@@ -8,7 +8,7 @@ Use it online: https://alptknt.github.io/Reprate_Calculator/ (also listed on htt
 
 ## Use
 - Type each length in mm; a decimal point or comma both work. Enter moves to the next field.
-- The − and + buttons change a length by 10 mm; the up and down arrow keys change it by 1 mm.
+- The − and + buttons, and the up and down arrow keys, change a length by 1 mm.
 - The frequency stays at the top of the screen. The part you are editing lights up in the drawing.
 - **Target:** enter a rate in MHz to see how much fiber to add or remove. Leave it empty if you don't need it.
 - **Rep-rate doubling:** the extra fiber in the delay arm of each stage, which is half the period of that stage's input.
@@ -16,4 +16,4 @@ Use it online: https://alptknt.github.io/Reprate_Calculator/ (also listed on htt
 
 ## Files
 - `script.test.js` checks the math: `node script.test.js`.
-- `osc_diag01.svg` is the original hand-drawn cavity diagram, editable in draw.io. The page now uses a drawing inside `index.html`, where the splices on either side of the gain fiber are SP5 and SP6 (both were SP5).
+- `osc_diag01.svg` is the original hand-drawn cavity diagram, editable in draw.io. The page now uses a drawing inside `index.html`, where the gain fiber runs from SP4 to SP5.

@@ -2,21 +2,25 @@ const C_MM_PER_NS = 299.792458;
 
 const SEGMENTS = [
     { id: 'wdm', label: 'WDM', mm: 60 },
-    { id: 'wdm_sp3', label: 'WDM to SP3', mm: 120 },
-    { id: 'sp3_a', label: 'SP3 to A', mm: 120 },
-    { id: 'a_b', label: 'A to B (air)', mm: 180, air: true },
+    { id: 'wdm_sp3', label: 'WDM to SP3', mm: 60 },
+    { id: 'sp3_a', label: 'SP3 to A', mm: 80 },
+    { id: 'a_b', label: 'A to B (air)', mm: 150, air: true },
     { id: 'b_sp4', label: 'B to SP4', mm: 120 },
-    { id: 'sp4_sp5', label: 'SP4 to SP5', mm: 200 },
-    { id: 'gain', label: 'Gain fiber', mm: 0 },
-    { id: 'sp6_wdm', label: 'SP6 to WDM', mm: 120 }
+    { id: 'gain', label: 'SP4 to SP5 gain', mm: 250, min: Number.MIN_VALUE },
+    { id: 'sp5_wdm', label: 'SP5 to WDM', mm: 60 }
 ];
 
-const STEP_MM = 10;
+const STEP_MM = 1;
 
 // Phone keypads in many countries only offer a decimal comma.
 function parseNumber(text) {
     const s = text.trim().replace(',', '.');
     return s === '' ? NaN : Number(s);
+}
+
+// At least one decimal, without dropping any the user typed.
+function format(value) {
+    return Number.isInteger(value) ? value.toFixed(1) : String(value);
 }
 
 function cavity(fiberMm, airMm, nFiber, nAir) {
@@ -36,7 +40,7 @@ function delayFiber(totalNs, multiple, nFiber) {
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = { parseNumber, cavity, fiberChange, delayFiber };
+    module.exports = { parseNumber, format, cavity, fiberChange, delayFiber };
 } else {
     start();
 }
@@ -48,7 +52,7 @@ function start() {
         <div class="row">
             <label for="${s.id}">${s.label}<small id="${s.id}_ns"></small></label>
             <button type="button" data-for="${s.id}" data-step="-${STEP_MM}" aria-label="${s.label}: ${STEP_MM} mm shorter">−</button>
-            <input id="${s.id}" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="${s.mm}">
+            <span class="field"><input id="${s.id}" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="${format(s.mm)}" aria-describedby="${s.id}_unit"><span class="unit" id="${s.id}_unit">mm</span></span>
             <button type="button" data-for="${s.id}" data-step="${STEP_MM}" aria-label="${s.label}: ${STEP_MM} mm longer">+</button>
         </div>`).join('');
 
@@ -66,7 +70,7 @@ function start() {
         const nFiber = read('n_fiber', 1), nAir = read('n_air', 1);
         let fiberMm = 0, airMm = 0;
         for (const s of SEGMENTS) {
-            const mm = read(s.id, 0);
+            const mm = read(s.id, s.min ?? 0);
             const ns = mm * (s.air ? nAir : nFiber) / C_MM_PER_NS;
             $(s.id + '_ns').textContent = Number.isFinite(ns) ? ns.toFixed(5) + ' ns' : '—';
             if (s.air) airMm += mm; else fiberMm += mm;
@@ -77,9 +81,8 @@ function start() {
         $('freq').textContent = ok ? mhz.toFixed(3) : '—';
         $('total_ns').textContent = ok ? totalNs.toFixed(5) + ' ns round trip' : '';
         $('fiber_ns').textContent = ok ? fiberNs.toFixed(5) + ' ns in fiber' : '';
-        $('error').textContent = ok ? '' : totalNs === 0
-            ? 'Enter at least one length.'
-            : 'Check the marked fields: lengths must be 0 or more, indices 1 or more.';
+        $('error').textContent = ok ? ''
+            : 'Check the marked fields: lengths must be 0 or more, gain fiber above 0, indices 1 or more.';
 
         showTarget(ok, totalNs, fiberMm, nFiber);
         $('stages').innerHTML = !ok ? '' : [2, 4, 8, 16, 32].map(m => `
@@ -104,7 +107,7 @@ function start() {
 
     function step(input, by) {
         const now = parseNumber(input.value);
-        input.value = Math.max(0, +((Number.isFinite(now) ? now : 0) + by).toFixed(3));
+        input.value = format(Math.max(0, +((Number.isFinite(now) ? now : 0) + by).toFixed(3)));
         calculate();
     }
 
@@ -123,6 +126,11 @@ function start() {
         if (e.target.matches('input')) e.target.select();
         highlight(e.target.dataset.for || e.target.id);
     });
+    document.addEventListener('focusout', e => {
+        if (!e.target.matches('.field input')) return;
+        const value = parseNumber(e.target.value);
+        if (Number.isFinite(value)) e.target.value = format(value);
+    });
     document.addEventListener('keydown', e => {
         if (!e.target.matches('input')) return;
         if (e.key === 'Enter') {
@@ -131,7 +139,7 @@ function start() {
             if (next) next.focus(); else e.target.blur();
         } else if (e.target.closest('.row') && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
             e.preventDefault();
-            step(e.target, e.key === 'ArrowUp' ? 1 : -1);
+            step(e.target, e.key === 'ArrowUp' ? STEP_MM : -STEP_MM);
         }
     });
 
