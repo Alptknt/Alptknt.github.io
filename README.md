@@ -12,6 +12,7 @@ Start from the page template in [DESIGN.md](DESIGN.md): it links the shared styl
 
 ## Rules
 - Every page follows [DESIGN.md](DESIGN.md).
+- Run `node stamp.js` before each commit. It versions the style and script links; without it, returning visitors can get a new page with old files, which breaks it.
 - Everything here is public, source included. No company designs, CAD files, internal data or secrets.
 - Static files only (HTML, JS, CSS, images). Files under 100 MB, site under 1 GB.
 - Preview locally with a web server, not by double-clicking: `python -m http.server` in this folder, then http://localhost:8000.

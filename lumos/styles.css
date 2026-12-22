@@ -1,6 +1,6 @@
 :root { --red: #f4313f; --ink: #151d29; --navy: #1e2938; --steel: #566173; --rule: #d3d9e0; --mist: #edf0f3; --pale: #b4bfcd; --mark: polygon(0 0, 100% 0, 100% 100%, 59% 100%, 66% 86%, 0 86%); }
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+html { scroll-behavior: smooth; scroll-padding-top: 69px; }
 body { margin: 0; color: var(--ink); background: #fff; font: 17px/1.55 Archivo, system-ui, sans-serif; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-underline-offset: 3px; }
