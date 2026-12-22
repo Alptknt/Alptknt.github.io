@@ -38,14 +38,15 @@ Unlike basic calculators, this tool accounts for the different **refractive indi
 This project is now a **Web Application**. You do not need to install Python or any dependencies.
 
 ### Running Locally
-1.  Clone the repository:
+1.  Clone the Lab tools repository (the calculator lives in its `Reprate_Calculator/` folder):
     ```bash
-    git clone https://github.com/Alptknt/Reprate_Calculator.git
+    git clone https://github.com/Alptknt/Alptknt.github.io.git
     ```
-2.  Open `index.html` in your browser.
+2.  Open `Reprate_Calculator/index.html` in your browser.
 
-### Releases
-Download the latest version from the [Releases Page](../../releases). Or use it from [this](https://alptknt.github.io/Reprate_Calculator/) link directly. 
+### Use it online
+Open https://alptknt.github.io/Reprate_Calculator/ on any computer or phone. It is also listed on the Lab tools page, https://alptknt.github.io/.
+Older versions (v1.0 desktop builds) lived in the retired `Alptknt/Reprate_Calculator` repository.
 *   **v2.0**: The complete Web Application overhaul (HTML/CSS/JS).
 
 ![UI Screenshot](Screenshot.png)
