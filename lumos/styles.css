@@ -55,21 +55,25 @@ nav a:hover { text-decoration: underline; text-decoration-color: var(--red); tex
 @keyframes drop { from { transform: translateY(-100%); } }
 @keyframes slide { from { transform: translateX(60px); opacity: 0; } }
 
-.lasers { display: grid; grid-template-columns: 300px 1fr; gap: 48px; margin-top: 40px; align-items: start; }
-#tabs { display: grid; border-top: 1px solid var(--rule); }
-#tabs button { display: grid; align-content: start; gap: 2px; padding: 15px 16px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--rule); }
-#tabs strong { font-weight: 600; font-stretch: 110%; }
-#tabs span { font-size: 15px; color: var(--steel); }
-#tabs button:hover { background: var(--mist); }
-#tabs button[aria-selected="true"] { color: #fff; background: var(--ink); }
-#tabs button[aria-selected="true"] span { color: var(--pale); }
-#product { display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px; }
-.shot { background: var(--mist); }
-.shot img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
-.intro { align-self: center; }
-.intro p { margin: 14px 0 24px; }
-.specs, #product details { grid-column: 1/-1; }
-.specs { overflow-x: auto; }
+#lasers { height: calc(100svh - 69px + 5 * 80vh); padding: 0; }
+.stage { position: sticky; top: 69px; height: calc(100svh - 69px); overflow: hidden; }
+.stage .wrap { display: flex; flex-direction: column; gap: clamp(14px, 3vh, 32px); height: 100%; padding-block: clamp(16px, 5vh, 56px); }
+#picker { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); flex: none; border-bottom: 1px solid var(--rule); }
+#picker button { display: grid; align-content: start; gap: 2px; padding: 10px 12px 12px 0; text-align: left; line-height: 1.3; background: none; border: 0; border-bottom: 3px solid transparent; transition: border-color .25s; }
+#picker strong { font-weight: 600; font-stretch: 106%; }
+#picker span { font-size: 15px; color: var(--steel); }
+#picker button:hover { border-color: var(--rule); }
+#picker button[aria-current="true"] { border-color: var(--red); }
+#slides { display: grid; flex: 1; min-height: 0; touch-action: pan-y; }
+.slide { grid-area: 1/1; display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(28px, 4vw, 64px); align-items: center; min-height: 0; will-change: transform, opacity; }
+.slide > img { width: 100%; height: 100%; min-height: 0; object-fit: cover; background: var(--mist); }
+.slide > img[src*="solem"] { object-fit: contain; }
+.slide h3 { font-size: clamp(24px, 2.6vw, 36px); }
+.slide p { margin-top: 14px; }
+.slide dl { display: grid; margin: 22px 0 26px; }
+.slide dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.slide dt { font-size: 16px; color: var(--steel); }
+.slide dd { font-size: 17px; font-stretch: 100%; text-align: right; }
 table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
 th, td { padding: 10px 16px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
 tbody th { width: 38%; font-weight: 400; color: var(--steel); }
@@ -112,8 +116,10 @@ dd { margin: 0; font-size: clamp(24px, 3vw, 38px); font-weight: 600; font-stretc
 dialog { width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: clamp(20px, 4vw, 36px); color: var(--ink); border: 0; overflow-y: auto; }
 dialog::backdrop { background: #151d29cc; }
 .close { display: block; height: 44px; margin: -8px 0 12px auto; padding: 0 14px; background: none; border: 1.5px solid var(--ink); font-weight: 600; }
-#d_body > img { width: 340px; max-height: 300px; object-fit: contain; object-position: left; }
+#d_body > img:not(.drawing) { width: 340px; max-height: 300px; object-fit: contain; object-position: left; }
 #d_body h2 { margin: 22px 0 12px; font-size: 29px; }
+#d_body h3 { margin: 28px 0 8px; }
+.drawing + .btn, table + .btn { margin-top: 24px; }
 #d_body ul { margin: 16px 0 24px; padding-left: 20px; }
 #d_body details { margin-top: 16px; font-size: 15px; color: var(--steel); overflow-wrap: anywhere; }
 #d_body details li { margin-bottom: 8px; }
@@ -144,8 +150,9 @@ footer .eu { width: 101px; margin: 0; padding: 5px 6px; box-sizing: content-box;
     nav { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; gap: 0; padding: 8px clamp(20px, 4vw, 40px) 20px; background: #fff; border-bottom: 1px solid var(--rule); }
     nav.open { display: flex; }
     nav a { padding: 14px 0; border-bottom: 1px solid var(--rule); }
-    .lasers { grid-template-columns: 1fr; gap: 28px; }
-    #tabs { grid-template-columns: 1fr 1fr; }
+    #picker { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; gap: 22px; overflow-x: auto; scrollbar-width: none; }
+    #picker span { display: none; }
+    #picker button { padding-right: 0; min-height: 44px; }
     .controls { grid-template-columns: 1fr 1fr; }
     fieldset { grid-column: 1/-1; }
     #apps { grid-template-columns: repeat(3, 1fr); }
@@ -161,16 +168,43 @@ footer .eu { width: 101px; margin: 0; padding: 5px 6px; box-sizing: content-box;
     .hero-art { padding-block: 24px 48px; }
     .hero-art::before { bottom: 0; }
     .hero-art img { width: 104%; margin-left: -4%; }
-    #product, .tech-text, .controls, .about, .contact { grid-template-columns: 1fr; }
+    .tech-text, .controls, .about, .contact { grid-template-columns: 1fr; }
     #apps { grid-template-columns: 1fr 1fr; gap: 20px 14px; }
     #apps span { font-size: 16px; }
     #apps a { grid-column: 1/-1; aspect-ratio: 5/2; }
-    #tabs button { padding: 12px 10px; }
-    #tabs strong { font-size: 16px; }
+    .slide p { margin-top: 8px; font-size: 16px; line-height: 1.45; }
+    .slide dl { grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 16px; }
+    .slide dl div { display: block; padding: 0; border: 0; }
+    .slide dt { font-size: 14px; line-height: 1.25; }
+    .slide dd { font-size: 15px; line-height: 1.3; text-align: left; }
+    .slide .actions { flex-wrap: nowrap; gap: 8px; }
+    .slide .actions .btn { flex: 1; padding: 0 8px; }
     #plot { height: 200px; }
     #readout { gap: 10px; }
     dd { font-size: 20px; white-space: nowrap; }
     th, td { padding-right: 12px; }
+}
+@media (max-width: 1000px) and (orientation: portrait) {
+    .slide { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; }
+}
+/* Short screens: keep the photo and facts; the description is also in the specs pop-up. */
+@media (max-width: 700px) and (max-height: 720px) {
+    .slide p { display: none; }
+}
+@media (min-width: 701px) and (max-height: 760px) {
+    .stage .wrap { gap: 14px; padding-block: 16px; }
+    .stage h2 { font-size: 30px; }
+    #picker span { display: none; }
+    .slide p { margin-top: 8px; font-size: 16px; }
+    .slide dl { margin: 10px 0 16px; }
+    .slide dl div { padding: 6px 0; }
+}
+/* Too short to pin (a phone on its side): the lasers simply follow one another. */
+@media (max-height: 599px) {
+    #lasers, .stage, .stage .wrap { position: static; height: auto; }
+    #slides { gap: 48px; }
+    .slide { grid-area: auto; }
+    .slide > img { height: auto; aspect-ratio: 4/3; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, ::before { animation: none !important; transition: none !important; }
