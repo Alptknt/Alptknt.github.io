@@ -66,5 +66,8 @@ Line drawings are SVG inside the page: `--dim` lines, `--line` fills, `--ink` la
 ## Words
 Short, plain sentences in sentence case. Name buttons by what they do ("Open file").
 
+## Exception
+`lumos/` is a demo of the company website, not a tool. It has its own look, built from the Lumos logo, and keeps only the link back to Lab tools.
+
 ## Changing these rules
 They are meant to change as new tools need it. Change `lab.css` and this file together, then check every page at 360, 800 and 1366 px wide.

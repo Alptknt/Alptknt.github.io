@@ -10,5 +10,11 @@
     "desc": "Drag in a GLB, glTF, STL or OBJ file, then turn, pan and zoom it. The file stays on your device.",
     "url": "viewer/",
     "tag": "CAD"
+  },
+  {
+    "name": "Lumos Laser website demo",
+    "desc": "Design demo of a new company website, in Turkish and English, with a GHz burst calculator.",
+    "url": "lumos/",
+    "tag": "Website"
   }
 ]
