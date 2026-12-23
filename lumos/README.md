@@ -11,7 +11,7 @@ A design demo for a new lumoslaser.com, in Turkish and English. Live at https://
 ## Edit it
 - `data.js`: products, options, technology names (placeholders), applications, events and paper references. `L('Turkish', 'English')` holds both languages.
 - `index.html`, `lasers.html`, `technology.html`, `versions.html`: all other text. The Turkish is in the page and the English is in `data-en`. The header, footer and burst tool are repeated, so change them in every page.
-- `img/`: pictures, as WebP. `versa-turn.mp4` is the turning laser: rendered from the CAD in Blender, 12 seconds, one side resting every 3 seconds in step with `BEATS` in `data.js`. The CAD file has no colours, so these follow photos of the real laser: red top and front, everything else black, logo only on the front.
+- `img/`: pictures, as WebP. `<img>-turn.mp4` are the turning lasers: rendered from the CAD in Blender, 12 seconds, one side resting every 3 seconds in step with the product's `beats` in `data.js`. A product with `beats` needs its video, `<img>-poster.webp` and `<img>.webp`. The CAD files have no colours, so these follow photos of the real lasers: red top and front, everything else black, logo only on the front. Laser safety labels are left out on purpose.
 - `cut3d.js`: the 3D block in the uniform/burst animation. Without WebGL the page shows the flat drawing instead.
 - `node lumos/app.test.js` checks the calculations behind the interactive tools.
 

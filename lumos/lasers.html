@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=66d324bb">
+<link rel="stylesheet" href="styles.css?v=96e6c263">
 </head>
 <body>
 <!-- Turkish is in the markup; data-en holds the English text that app.js swaps in. -->
@@ -40,17 +40,8 @@
             <p data-en="Each laser comes with a standard specification. The options show what we can change for you.">Her lazerin standart özellikleri var. Seçenekler, sizin için neleri değiştirebileceğimizi gösterir.</p>
         </div>
     </section>
-    <!-- The laser turns by itself; app.js shows each fact while its side faces the visitor. -->
-    <section id="showcase" class="dark">
-        <div class="wrap">
-            <div>
-                <h2>DURO GHz Versa</h2>
-                <ul id="beats"></ul>
-                <div class="actions"><a class="btn light" href="#versa" data-en="Specs and options">Özellikler ve seçenekler</a><button id="spin" class="btn ghost" type="button"></button></div>
-            </div>
-            <video id="turn" src="img/versa-turn.mp4" poster="img/versa-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="DURO GHz Versa, kendi çevresinde dönüyor" data-en-label="DURO GHz Versa turning on the spot"></video>
-        </div>
-    </section>
+    <!-- Lasers that turn by themselves; app.js draws them from the products that have "beats". -->
+    <div id="showcase"></div>
     <div id="products"></div>
 </main>
 
@@ -65,7 +56,7 @@
 </footer>
 
 <dialog id="detail" aria-labelledby="d_title"><button class="close" type="button" data-en="Close">Kapat</button><div id="d_body"></div></dialog>
-<script src="data.js?v=0dcc854b"></script>
-<script src="app.js?v=bd24c491"></script>
+<script src="data.js?v=a5edbee7"></script>
+<script src="app.js?v=9d3f6efc"></script>
 </body>
 </html>

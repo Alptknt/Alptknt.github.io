@@ -85,7 +85,7 @@ function start() {
         if ($('apps')) { drawApps(); drawNews(); }
         if ($('plot')) drawBurst();
         if ($('ps')) { drawRun(); drawHeat(); drawEnergy(); drawTrain(); drawPulse(); drawShape(); }
-        if ($('turn')) { drawBeats(); drawSpin(); }
+        if ($('showcase')) drawShowcase();
     }
 
     function drawProducts() {
@@ -253,12 +253,43 @@ function start() {
             : word('Isı birikir, sonra her darbe malzeme koparır.', 'The heat adds up, then every pulse removes material.');
     }
 
-    let beat = 0;
-    function drawBeats() {
-        $('beats').innerHTML = BEATS.map(([big, small]) => `<li><strong>${t(big)}</strong><span>${t(small)}</span></li>`).join('');
-        [...$('beats').children].forEach((li, i) => li.classList.toggle('on', i === beat));
-    }
-    const drawSpin = () => { $('spin').textContent = stopped ? word('Başlat', 'Start') : word('Durdur', 'Stop'); };
+    // Like the block on the technology page: each laser turns while it is on screen, until the visitor stops it.
+    const shows = !$('showcase') ? [] : PRODUCTS.filter(p => p.beats).map((p, i) => {
+        const el = document.createElement('section');
+        el.className = 'dark show';
+        el.innerHTML = `<div class="wrap"><div><h2>${p.name}</h2><ul></ul>
+            <div class="actions"><a class="btn light" href="#${p.id}"></a><button class="btn ghost spin" type="button" data-show="${i}"></button></div></div>
+            <video src="img/${p.img}-turn.mp4" poster="img/${p.img}-poster.webp" width="1280" height="720" muted loop playsinline preload="none"></video></div>`;
+        $('showcase').append(el);
+        const show = { stopped: false, video: el.querySelector('video') }, { video } = show;
+        // Setting the attribute through innerHTML does not mute the video, and only muted videos may start by themselves.
+        video.muted = true;
+        let beat = 0;
+        const mark = () => [...el.querySelectorAll('li')].forEach((li, k) => li.classList.toggle('on', k === beat));
+        show.label = () => { el.querySelector('.spin').textContent = show.stopped ? word('Başlat', 'Start') : word('Durdur', 'Stop'); };
+        show.draw = () => {
+            el.querySelector('ul').innerHTML = p.beats.map(([big, small]) => `<li><strong>${t(big)}</strong><span>${t(small)}</span></li>`).join('');
+            el.querySelector('a').textContent = word('Özellikler ve seçenekler', 'Specs and options');
+            video.setAttribute('aria-label', word(`${p.name}, kendi çevresinde dönüyor`, `${p.name} turning on the spot`));
+            mark();
+            show.label();
+        };
+        show.play = () => video.play().catch(e => {
+            // A browser may block it, for example to save power; then the button offers Start.
+            if (e.name === 'NotAllowedError') { show.stopped = true; show.label(); }
+        });
+        video.addEventListener('timeupdate', () => {
+            // Each side rests around a quarter of the loop, so the fact changes halfway through a turn.
+            const now = Math.round(video.currentTime / video.duration * p.beats.length) % p.beats.length;
+            if (now !== beat) { beat = now; mark(); }
+        });
+        new IntersectionObserver(([x]) => {
+            if (!x.isIntersecting) video.pause();
+            else if (!show.stopped) show.play();
+        }, { threshold: .4 }).observe(video);
+        return show;
+    });
+    const drawShowcase = () => shows.forEach(s => s.draw());
 
     function drawPulse() {
         const ps = picoseconds(+$('ps').value);
@@ -352,7 +383,7 @@ function start() {
         else if (el.dataset.lang) { try { localStorage.setItem('lumos-lang', el.dataset.lang); } catch { /* private mode: the choice lasts for this visit */ } setLang(el.dataset.lang); }
         else if (el.dataset.go) go(+el.dataset.go);
         else if (el.id === 'replay') { running = !running; drawRun(); play(); }
-        else if (el.id === 'spin') { stopped = !stopped; drawSpin(); if (stopped) $('turn').pause(); else spin(); }
+        else if (el.matches('.spin')) { const s = shows[el.dataset.show]; s.stopped = !s.stopped; s.label(); if (s.stopped) s.video.pause(); else s.play(); }
         else if (el.dataset.app) openDetail(() => appDetail(APPS.find(a => a.id === el.dataset.app)));
         else if (el.matches('.close')) $('detail').close();
     });
@@ -378,25 +409,6 @@ function start() {
         else if (el.name === 'material') drawHeat();
         else if ($('plot')) drawBurst();
     });
-
-    // Like the block on the technology page: the laser turns while it is on screen, until the visitor stops it.
-    let stopped = false;
-    const spin = () => $('turn').play().catch(e => {
-        // A browser may block it, for example to save power; then the button offers Start.
-        if (e.name === 'NotAllowedError') { stopped = true; drawSpin(); }
-    });
-    if ($('turn')) {
-        const video = $('turn');
-        video.addEventListener('timeupdate', () => {
-            // Each side rests around a quarter of the loop, so the fact changes halfway through a turn.
-            const now = Math.round(video.currentTime / video.duration * BEATS.length) % BEATS.length;
-            if (now !== beat) { beat = now; [...$('beats').children].forEach((li, i) => li.classList.toggle('on', i === beat)); }
-        });
-        new IntersectionObserver(([x]) => {
-            if (!x.isIntersecting) video.pause();
-            else if (!stopped) spin();
-        }, { threshold: .4 }).observe(video);
-    }
 
     setLang(lang);
     const linked = PRODUCTS.findIndex(p => '#' + p.id === location.hash);

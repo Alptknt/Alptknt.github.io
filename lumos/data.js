@@ -11,6 +11,7 @@ const upTo = v => L(`En fazla ${v}`, `Up to ${v}`);
 
 // Draft specs, still to be proofread.
 // options: [name, description, asterisk note or nothing]
+// beats: four facts shown one by one while img/<img>-turn.mp4 turns, one for each side.
 const O = {
     power: [L('Daha yüksek güç', 'Higher power'), L('30 W üzeri sürümler istek üzerine.', 'Versions above 30 W on request.')],
     duration: [L('Ayarlanabilir darbe süresi', 'Adjustable pulse duration'), L("Darbeyi 500 fs ile 10 ps arasında uzatıp kısaltın.", 'Stretch or shorten the pulse between 500 fs and 10 ps.'), L('Darbe enerjisi neredeyse sabit kalır, tepe güç değişir.', 'The pulse energy stays practically constant; the peak power changes.')],
@@ -20,7 +21,11 @@ const O = {
     cooling: [L('Hava veya su soğutma', 'Air or water cooling'), L("Sisteminize uyanı seçin. Hava soğutma 30 W'a kadar.", 'Choose what suits your system. Air cooling up to 30 W.')]
 };
 const PRODUCTS = [
-    { id: 'lp', name: 'DURO GHz LP', key: L('20 W veya 30 W, GHz burst', '20 W or 30 W, GHz bursts'), img: 'duro-lp', draw: 'draw-duro',
+    { id: 'lp', name: 'DURO GHz LP', key: L('20 W veya 30 W, GHz burst', '20 W or 30 W, GHz bursts'), img: 'lp', draw: 'draw-duro',
+        beats: [[L('20 W veya 30 W', '20 W or 30 W'), L('Ortalama güç', 'Average power')],
+            [L("150 µJ'e kadar", 'Up to 150 µJ'), L('Burst başına enerji', 'Energy per burst')],
+            ['2 GHz', L('Standart darbe frekansı', 'Standard pulse frequency')],
+            ['150–1500 ns', L("Burst süresini siz ayarlarsınız", 'You set the burst length')]],
         text: L("Hızlı ve hassas mikroişleme için GHz burst fiber lazer. Burst'ün süresini ve sıklığını siz ayarlarsınız, geri kalanını seçeneklerle işinize uydurursunuz.",
             'A GHz burst fiber laser for fast, precise micromachining. You set the length and rate of the bursts, and fit the rest to your job with options.'),
         cols: ['LP20', 'LP30'],
@@ -30,6 +35,10 @@ const PRODUCTS = [
             O.duration, O.shape, O.demand, O.harmonic, O.power, O.cooling,
             [L('Rack tipi kasa', 'Rack-mount housing'), L('Kabininize göre tasarlanır. Ölçüler için bize yazın.', 'Designed around your rack. Write to us about dimensions.')]] },
     { id: 'versa', name: 'DURO GHz Versa', key: L('Burst ve uniform, tek lazerde', 'Burst and uniform in one laser'), img: 'versa', photo: 'gigamicro', draw: 'draw-versa',
+        beats: [[L('Burst ve uniform', 'Burst and uniform'), L('İki mod, tek lazerde', 'Two modes in one laser')],
+            ['20 W', L('Hava veya su soğutmalı', 'Air or water cooled')],
+            [L("200 µJ'e kadar", 'Up to 200 µJ'), L('Burst başına enerji', 'Energy per burst')],
+            [L('Anında geçiş', 'Switches on the fly'), L('Modlar arasında, yalnızca yazılımla', 'Between modes, in software')]],
         text: L('İşinizi hem GHz burst hem uniform GHz ile deneyin ve iyi olanı seçin. Modlar arasında çalışırken, yalnızca yazılımla geçersiniz.',
             'Try your job with GHz bursts and with uniform GHz pulses, then keep the one that works better. Switch modes on the fly, in software.'),
         cols: [L('Burst modu', 'Burst mode'), L('Uniform mod', 'Uniform mode')],
@@ -68,14 +77,6 @@ const TECH = [
     { name: 'Wardlight', what: L('Yükselteç koruması', 'Amplifier protection'), text: L('Yükselteci izler ve bir sorunda onu korumaya alır.', 'Watches the amplifier and protects it when something goes wrong.'), where: L("DURO lazerlerde", 'In DURO lasers') },
     { name: 'Twinpace', what: L('Değiştirilebilir darbe frekansı', 'Switchable pulse frequency'), text: L('Tek lazerde ana frekans ile iki katı veya yarısı.', 'The main frequency plus its double or half, in one laser.'), where: L('DURO GHz LP seçeneği', 'DURO GHz LP option') },
     { name: 'Burstweave', what: L('Burst şekillendirme', 'Burst shaping'), text: L("Enerjiyi burst içinde işin istediği yere koyar.", 'Puts the energy where the job needs it within the burst.'), where: L('DURO GHz seçeneği', 'DURO GHz option') }
-];
-
-// Shown in turn while the DURO GHz Versa turns: one for each side, in this order.
-const BEATS = [
-    [L('Burst ve uniform', 'Burst and uniform'), L('İki mod, tek lazerde', 'Two modes in one laser')],
-    ['20 W', L('Hava veya su soğutmalı', 'Air or water cooled')],
-    [L("200 µJ'e kadar", 'Up to 200 µJ'), L('Burst başına enerji', 'Energy per burst')],
-    [L('Anında geçiş', 'Switches on the fly'), L('Modlar arasında, yalnızca yazılımla', 'Between modes, in software')]
 ];
 
 const APPS = [
