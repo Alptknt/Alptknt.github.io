@@ -16,7 +16,7 @@ const O = {
     duration: [L('Ayarlanabilir darbe süresi', 'Adjustable pulse duration'), L("Darbeyi 500 fs ile 10 ps arasında uzatıp kısaltın.", 'Stretch or shorten the pulse between 500 fs and 10 ps.'), L('Darbe enerjisi neredeyse sabit kalır, tepe güç değişir.', 'The pulse energy stays practically constant; the peak power changes.')],
     harmonic: [L('Yeşil veya UV çıkış', 'Green or UV output'), L('İkinci harmonik (515 nm) veya üçüncü harmonik (343 nm) modülü.', 'Second harmonic (515 nm) or third harmonic (343 nm) module.'), L('İkisinden biri seçilir.', 'Choose one of the two.')],
     demand: [L('İsteğe bağlı burst', 'Burst on demand'), L("Burst'leri tek tek, siz istediğinizde tetikleyin.", 'Trigger single bursts exactly when you need them.')],
-    shape: [L('Burst şekli', 'Burst shape'), L("Enerjinin burst içindeki dağılımını işinize göre belirleyin.", 'Set how the energy is spread within the burst.'), L('Şekil önceden birlikte belirlenir. Ayrıntılar için bize yazın.', 'We agree the shape with you in advance. Contact us for details.')],
+    shape: [L('Burst şekli', 'Burst shape'), L("Enerjinin burst içindeki dağılımını işinize göre belirleyin.", 'Set how the energy is spread within the burst.'), L("Standart burst'ler düzdür. Bu seçenekle hazır şekilleri veya kendi eğrinizi kullanabilirsiniz; özel eğri sevkiyattan önce belirlenir.", 'Standard bursts are flat. This option gives you the other shapes and your own custom curve, which is set before shipment.')],
     cooling: [L('Hava veya su soğutma', 'Air or water cooling'), L("Sisteminize uyanı seçin. Hava soğutma 30 W'a kadar.", 'Choose what suits your system. Air cooling up to 30 W.')]
 };
 const PRODUCTS = [

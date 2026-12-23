@@ -258,7 +258,7 @@ function start() {
         $('beats').innerHTML = BEATS.map(([big, small]) => `<li><strong>${t(big)}</strong><span>${t(small)}</span></li>`).join('');
         [...$('beats').children].forEach((li, i) => li.classList.toggle('on', i === beat));
     }
-    const drawSpin = () => { $('spin').textContent = $('turn').paused ? word('Oynat', 'Play') : word('Durdur', 'Pause'); };
+    const drawSpin = () => { $('spin').textContent = stopped ? word('Başlat', 'Start') : word('Durdur', 'Stop'); };
 
     function drawPulse() {
         const ps = picoseconds(+$('ps').value);
@@ -352,7 +352,7 @@ function start() {
         else if (el.dataset.lang) { try { localStorage.setItem('lumos-lang', el.dataset.lang); } catch { /* private mode: the choice lasts for this visit */ } setLang(el.dataset.lang); }
         else if (el.dataset.go) go(+el.dataset.go);
         else if (el.id === 'replay') { running = !running; drawRun(); play(); }
-        else if (el.id === 'spin') { stopped = !$('turn').paused; if (stopped) $('turn').pause(); else $('turn').play(); }
+        else if (el.id === 'spin') { stopped = !stopped; drawSpin(); if (stopped) $('turn').pause(); else spin(); }
         else if (el.dataset.app) openDetail(() => appDetail(APPS.find(a => a.id === el.dataset.app)));
         else if (el.matches('.close')) $('detail').close();
     });
@@ -379,11 +379,14 @@ function start() {
         else if ($('plot')) drawBurst();
     });
 
-    // The laser turns only while it is on screen, and not by itself with reduced motion.
-    let stopped = still.matches;
+    // Like the block on the technology page: the laser turns while it is on screen, until the visitor stops it.
+    let stopped = false;
+    const spin = () => $('turn').play().catch(e => {
+        // A browser may block it, for example to save power; then the button offers Start.
+        if (e.name === 'NotAllowedError') { stopped = true; drawSpin(); }
+    });
     if ($('turn')) {
         const video = $('turn');
-        for (const e of ['play', 'pause']) video.addEventListener(e, drawSpin);
         video.addEventListener('timeupdate', () => {
             // Each side rests around a quarter of the loop, so the fact changes halfway through a turn.
             const now = Math.round(video.currentTime / video.duration * BEATS.length) % BEATS.length;
@@ -391,7 +394,7 @@ function start() {
         });
         new IntersectionObserver(([x]) => {
             if (!x.isIntersecting) video.pause();
-            else if (!stopped) video.play().catch(() => { /* the browser blocks it: the poster and Play button remain */ });
+            else if (!stopped) spin();
         }, { threshold: .4 }).observe(video);
     }
 
