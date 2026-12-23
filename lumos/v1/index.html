@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumos Laser: GHz burst femtosaniye lazerler (tasarım demosu)</title>
+<meta name="description" content="Lumos Laser web sitesi için tasarım demosu. Güncel site: lumoslaser.com">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#151d29">
+<link rel="icon" href="../../Reprate_Calculator/Lumos_Logo_32x32.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=e694118d">
+</head>
+<body>
+<!-- Turkish is in the markup; data-en holds the English text that app.js swaps in. -->
+<a class="skip" href="#main" data-en="Skip to content">İçeriğe geç</a>
+<div class="demo"><div class="wrap"><a href="../../">← Lab tools</a><a href="../versions.html" data-en="Version 1 (all versions)">Sürüm 1 (tüm sürümler)</a><a class="current" href="https://lumoslaser.com/" data-en="Current site: lumoslaser.com">Güncel site: lumoslaser.com</a></div></div>
+
+<header>
+    <div class="wrap bar">
+        <a class="logo" href="#main"><img src="img/logo.webp" alt="Lumos Laser" width="480" height="111"></a>
+        <button class="menu" type="button" aria-expanded="false" aria-controls="nav" data-en="Menu">Menü</button>
+        <nav id="nav">
+            <a href="#lasers" data-en="Lasers">Lazerler</a>
+            <a href="#technology" data-en="Technology">Teknoloji</a>
+            <a href="#applications" data-en="Applications">Uygulamalar</a>
+            <a href="#about" data-en="About">Hakkımızda</a>
+            <a href="#contact" data-en="Contact">İletişim</a>
+        </nav>
+        <div class="lang"><button type="button" data-lang="tr" aria-label="Türkçe">TR</button><button type="button" data-lang="en" aria-label="English">EN</button></div>
+    </div>
+</header>
+
+<main id="main">
+    <section class="hero">
+        <div class="wrap">
+            <div class="hero-text">
+                <h1 data-en="GHz burst femtosecond lasers">GHz burst femtosaniye lazerler</h1>
+                <p data-en="For fast, precise micromachining of metal, glass, sapphire and polymers, with the surface left intact.">Metal, cam, safir ve polimerde hızlı ve hassas mikroişleme için. İşlenen yüzey zarar görmez.</p>
+                <div class="actions">
+                    <a class="btn" href="#lasers" data-en="Compare the lasers">Lazerleri karşılaştırın</a>
+                    <a class="btn line" data-quote href="#contact" data-en="Request a quote">Teklif isteyin</a>
+                </div>
+            </div>
+            <div class="hero-art"><img src="img/duro-render.webp" width="918" height="600" fetchpriority="high" alt="DURO GHz" data-en-alt="DURO GHz femtosecond laser"></div>
+        </div>
+    </section>
+
+    <!-- Pinned while the page scrolls through it: each stretch of scroll brings in the next laser. -->
+    <section id="lasers">
+        <div class="stage">
+            <div class="wrap">
+                <h2 data-en="Five lasers and a workstation">Beş lazer, bir iş istasyonu</h2>
+                <div id="picker" role="group" aria-label="Ürünler" data-en-label="Products"></div>
+                <div id="slides"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="technology" class="dark">
+        <div class="wrap">
+            <div class="tech-text">
+                <h2 data-en="Each burst carries its own heat away">Her burst kendi ısısını uzaklaştırır</h2>
+                <div>
+                    <p data-en="At 4 GHz the pulses arrive so close together that each one removes material still hot from the last, and the heat leaves with it. This is ablation cooling. It removes material fast with a low-power, lean laser.">4 GHz'de darbeler o kadar sık gelir ki her darbe, bir öncekinin ısıttığı malzemeyi koparır; ısı da onunla birlikte gider. Buna ablasyonla soğutma denir. Düşük güçlü, yalın bir lazerle yüksek işleme hızı sağlar.</p>
+                    <p data-en="Our founding team invented the method at Bilkent University's Ultrafast Optics Laboratory and published it in Nature in 2016.">Yöntemi, kurucu ekibimiz Bilkent Üniversitesi Ultrahızlı Optik Laboratuvarı'nda geliştirdi ve 2016'da Nature'da yayımladı.</p>
+                </div>
+            </div>
+            <div class="burst">
+                <h3 data-en="Shape a DURO GHz LP burst">DURO GHz LP burst'ünü ayarlayın</h3>
+                <div class="controls">
+                    <fieldset><legend>Model</legend>
+                        <label><input type="radio" name="power" value="20" checked>LP20, 20 W</label>
+                        <label><input type="radio" name="power" value="30">LP30, 30 W</label>
+                    </fieldset>
+                    <label><span><span data-en="Burst length">Burst süresi</span> <output id="ns_out"></output></span><input id="ns" type="range" min="150" max="1500" step="50" value="300"></label>
+                    <label><span><span data-en="Burst repetition rate">Burst tekrarlama frekansı</span> <output id="khz_out"></output></span><input id="khz" type="range" min="200" max="1000" step="50" value="200"></label>
+                </div>
+                <svg id="plot" viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"><path id="train"/><path id="zoom"/><path id="pulses"/></svg>
+                <p class="scale"><span data-en="Top: 10 µs of output, to scale. Bottom: one burst, 1 line = 50 pulses.">Üstte: 10 µs'lik çıkış, ölçekli. Altta: tek burst, 1 çizgi = 50 darbe.</span></p>
+                <dl id="readout" aria-live="polite">
+                    <div><dt data-en="Pulses per burst">Burst başına darbe</dt><dd id="r_n"></dd></div>
+                    <div><dt data-en="Burst energy">Burst enerjisi</dt><dd id="r_burst"></dd></div>
+                    <div><dt data-en="Energy per pulse">Darbe enerjisi</dt><dd id="r_pulse"></dd></div>
+                </dl>
+            </div>
+        </div>
+    </section>
+
+    <section id="applications">
+        <div class="wrap">
+            <h2 data-en="What our lasers process">Lazerlerimiz neleri işliyor</h2>
+            <div id="apps"></div>
+        </div>
+    </section>
+
+    <section id="about" class="mist">
+        <div class="wrap">
+            <div class="about">
+                <img src="img/talk.webp" width="1200" height="900" loading="lazy" alt="Lasers in Action 2023, Bursa: Lumos Laser sunumu" data-en-alt="Lumos Laser talk at Lasers in Action 2023, Bursa">
+                <div>
+                    <h2 data-en="Inventors becoming innovators">Mucitlikten yenilikçiliğe</h2>
+                    <p data-en="Lumos Laser designs and builds ultrafast laser systems in Istanbul for micromachining, additive manufacturing and spectroscopy. We invented the GHz burst method in the lab. Since then we have worked on making it an industrial tool.">Lumos Laser, İstanbul'da mikroişleme, eklemeli imalat ve spektroskopi için ultrahızlı lazer sistemleri tasarlar ve üretir. GHz burst yöntemini laboratuvarda geliştirdik. O günden beri onu endüstriyel bir araca dönüştürüyoruz.</p>
+                    <p data-en="We work with universities and engineering companies. Our intraocular lens project is supported by the EU PULSATE programme and TÜBİTAK.">Üniversiteler ve mühendislik şirketleriyle birlikte çalışıyoruz. Göz içi lens projemiz AB PULSATE programı ve TÜBİTAK tarafından destekleniyor.</p>
+                    <h3 data-en="Published research">Yayınlar</h3>
+                    <ul class="papers">
+                        <li><a href="https://www.nature.com/articles/nature18619" lang="en">Ablation-cooled material removal with ultrafast bursts of pulses</a><span>Nature, 2016</span></li>
+                        <li><a href="https://doi.org/10.1117/12.2578398" lang="en">High throughput ablation with ultrafast GHz burst fiber laser</a><span>SPIE, 2021</span></li>
+                    </ul>
+                </div>
+            </div>
+            <h3 data-en="Where we have been">Katıldığımız etkinlikler</h3>
+            <div id="news"></div>
+        </div>
+    </section>
+
+    <section id="contact" class="dark">
+        <div class="wrap contact">
+            <div>
+                <h2 data-en="Tell us what you need to process">Neyi işlemek istediğinizi yazın</h2>
+                <p data-en="Send us the material, thickness and feature size, and ask for a quote.">Malzemeyi, kalınlığı ve işlenecek detay boyutunu yazıp teklif isteyin.</p>
+                <a class="btn light" data-quote href="mailto:info@lumoslaser.com" data-en="Request a quote">Teklif isteyin</a>
+            </div>
+            <address>
+                <p><span data-en="E-mail">E-posta</span><a href="mailto:info@lumoslaser.com">info@lumoslaser.com</a></p>
+                <p><span data-en="Phone">Telefon</span><a href="tel:+905306960227">+90 530 696 02 27</a></p>
+                <p><span data-en="Address">Adres</span>Boğaziçi Teknopark 305, Sarıyer, İstanbul</p>
+            </address>
+        </div>
+    </section>
+</main>
+
+<footer class="dark">
+    <div class="wrap">
+        <img src="img/logo-light.webp" alt="Lumos Laser" width="480" height="111" loading="lazy">
+        <a href="https://www.linkedin.com/company/lumos-laser/">LinkedIn</a>
+        <a href="https://www.youtube.com/@lumoslaser7245">YouTube</a>
+        <a href="https://lumoslaser.com/about-cookies/" data-en="Cookies">Çerezler</a>
+        <img class="eu" src="img/eu.webp" alt="Avrupa Birliği" data-en-alt="European Union" width="101" height="30" loading="lazy">
+    </div>
+</footer>
+
+<dialog id="detail" aria-labelledby="d_title"><button class="close" type="button" data-en="Close">Kapat</button><div id="d_body"></div></dialog>
+<script src="data.js?v=594d8ae1"></script>
+<script src="app.js?v=0d622648"></script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="tr" data-title-en="Technology | Lumos Laser (design demo)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teknoloji | Lumos Laser (tasarım demosu)</title>
+<meta name="description" content="Lumos Laser web sitesi için tasarım demosu. Güncel site: lumoslaser.com">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#151d29">
+<link rel="icon" href="../Reprate_Calculator/Lumos_Logo_32x32.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=66d324bb">
+</head>
+<body>
+<!-- Turkish is in the markup; data-en holds the English text that app.js swaps in. -->
+<a class="skip" href="#main" data-en="Skip to content">İçeriğe geç</a>
+<div class="demo"><div class="wrap"><a href="../">← Lab tools</a><a href="versions.html" data-en="Version 2 (all versions)">Sürüm 2 (tüm sürümler)</a><a class="current" href="https://lumoslaser.com/" data-en="Current site: lumoslaser.com">Güncel site: lumoslaser.com</a></div></div>
+
+<header>
+    <div class="wrap bar">
+        <a class="logo" href="index.html"><img src="img/logo.webp" alt="Lumos Laser" width="480" height="111"></a>
+        <button class="menu" type="button" aria-expanded="false" aria-controls="nav" data-en="Menu">Menü</button>
+        <nav id="nav">
+            <a href="lasers.html" data-en="Lasers">Lazerler</a>
+            <a aria-current="page" href="technology.html" data-en="Technology">Teknoloji</a>
+            <a href="index.html#applications" data-en="Applications">Uygulamalar</a>
+            <a href="index.html#about" data-en="About">Hakkımızda</a>
+            <a href="index.html#contact" data-en="Contact">İletişim</a>
+        </nav>
+        <div class="lang"><button type="button" data-lang="tr" aria-label="Türkçe">TR</button><button type="button" data-lang="en" aria-label="English">EN</button></div>
+    </div>
+</header>
+
+<main id="main">
+    <section class="intro">
+        <div class="wrap">
+            <h1 data-en="Technology">Teknoloji</h1>
+            <p data-en="What GHz bursts do to the material, and what you can adjust. Try each one.">GHz burst malzemede ne yapar ve neleri ayarlayabilirsiniz? Hepsini deneyin.</p>
+            <nav class="jump" aria-label="Bu sayfada" data-en-label="On this page">
+                <a href="#cooling" data-en="Ablation cooling">Ablasyonla soğutma</a>
+                <a href="#limits" data-en="Where the energy goes">Enerji nereye gidiyor</a>
+                <a href="#burst" data-en="Burst settings">Burst ayarları</a>
+                <a href="#shape" data-en="Burst shape">Burst şekli</a>
+                <a href="#buildup" data-en="Pulse by pulse">Darbe darbe ısınma</a>
+                <a href="#duration" data-en="Pulse duration">Darbe süresi</a>
+                <a href="#story" data-en="Where it comes from">Nereden geliyor</a>
+            </nav>
+        </div>
+    </section>
+
+    <section id="cooling" class="dark">
+        <div class="wrap">
+            <div class="tech-text">
+                <h2 data-en="Faster where it matters*">Önemli olan yerde daha hızlı*</h2>
+                <div>
+                    <p data-en="In a burst, each pulse removes material that is still hot from the last one, and the heat leaves with it. This is ablation cooling: more material removed with less power, at high precision.">Burst içinde her darbe, bir öncekinin ısıttığı malzemeyi koparır; ısı da onunla birlikte gider. Buna ablasyonla soğutma denir: daha düşük güçle, yüksek hassasiyetle daha fazla malzeme işlenir.</p>
+                    <p data-en="Our founding team invented the method at Bilkent University's Ultrafast Optics Laboratory and published it in Nature in 2016.">Yöntemi, kurucu ekibimiz Bilkent Üniversitesi Ultrahızlı Optik Laboratuvarı'nda geliştirdi ve 2016'da Nature'da yayımladı.</p>
+                </div>
+            </div>
+            <div class="burst">
+                <h3 data-en="Uniform pulses or a burst: where does the heat go?">Uniform darbeler mi, burst mü: ısı nereye gidiyor?</h3>
+                <div class="controls two">
+                    <fieldset><legend data-en="Material">Malzeme</legend>
+                        <label><input type="radio" name="material" value="4" checked><span data-en="Steel">Çelik</span></label>
+                        <label><input type="radio" name="material" value="117"><span data-en="Copper">Bakır</span></label>
+                        <label><input type="radio" name="material" value="88"><span data-en="Silicon">Silikon</span></label>
+                        <label><input type="radio" name="material" value="0.8"><span data-en="Glass">Cam</span></label>
+                    </fieldset>
+                    <button id="replay" class="btn light" type="button"></button>
+                </div>
+                <div class="versus">
+                    <div>
+                        <h4 data-en="Uniform, 1 MHz">Uniform, 1 MHz</h4>
+                        <canvas id="cut_u3" aria-hidden="true"></canvas><svg id="cut_u" hidden viewBox="0 0 400 240" aria-hidden="true"><rect y="80" width="400" height="160"/><path class="heat"/><path class="hole"/><path class="beam" d="M200 0V80"/></svg>
+                        <dl><div><dt data-en="Time to the next pulse">Sonraki darbeye kadar</dt><dd>1 µs</dd></div><div><dt data-en="Heat spreads by then">Bu sürede ısının yayılması</dt><dd id="r_uniform"></dd></div></dl>
+                    </div>
+                    <div>
+                        <h4 data-en="Burst, 2 GHz">Burst, 2 GHz</h4>
+                        <canvas id="cut_b3" aria-hidden="true"></canvas><svg id="cut_b" hidden viewBox="0 0 400 240" aria-hidden="true"><rect y="80" width="400" height="160"/><path class="heat"/><path class="hole"/><path class="beam" d="M200 0V80"/></svg>
+                        <dl><div><dt data-en="Time to the next pulse">Sonraki darbeye kadar</dt><dd id="r_gap"></dd></div><div><dt data-en="Heat spreads by then">Bu sürede ısının yayılması</dt><dd id="r_ghz"></dd></div></dl>
+                    </div>
+                </div>
+                <p class="scale" data-en="An illustration in slow motion, with one corner of the material cut away: hole depth and heat are not to scale. The distances are calculated from typical heat diffusion values at room temperature.">Yavaşlatılmış bir çizimdir, malzemenin bir köşesi kesilerek gösterilmiştir; delik derinliği ve ısı ölçekli değildir. Mesafeler, oda sıcaklığındaki tipik ısı yayılım değerleriyle hesaplanmıştır.</p>
+            </div>
+            <p class="note" data-en="* Not in every material or every job. The gain depends on the material, the energy and the burst settings. Send us your sample and we will look at it together.">* Her malzemede ve her işte değil. Kazanç; malzemeye, enerjiye ve burst ayarlarına bağlıdır. Numunenizi gönderin, birlikte bakalım.</p>
+        </div>
+    </section>
+
+    <section id="limits">
+        <div class="wrap">
+            <h2 data-en="Why not just use more power?">Neden sadece gücü artırmıyoruz?</h2>
+            <div class="pair">
+                <div><h3 data-en="More pulses, more heat">Daha çok darbe, daha çok ısı</h3><p data-en="Every pulse leaves a little heat behind. Send ordinary pulses faster and that heat piles up around the cut.">Her darbe geride biraz ısı bırakır. Sıradan darbeleri daha sık gönderirseniz bu ısı kesimin çevresinde birikir.</p></div>
+                <div><h3 data-en="Bigger pulses, more waste">Daha büyük darbe, daha çok kayıp</h3><p data-en="A stronger pulse digs only slightly deeper. The plasma it creates also shields the surface from the rest of its own light.">Daha güçlü bir darbe yalnızca biraz daha derine iner. Oluşturduğu plazma da yüzeyi, darbenin geri kalan ışığından perdeler.</p></div>
+            </div>
+            <div class="burst">
+                <h3 data-en="Where the energy goes">Enerji nereye gidiyor</h3>
+                <div class="energy">
+                    <figure><svg id="e_big" viewBox="0 0 300 180" aria-hidden="true"></svg><figcaption><h4 data-en="Uniform, strong pulses">Uniform, güçlü darbeler</h4><p data-en="Most of the energy is far more than the material needs, and is wasted.">Enerjinin çoğu malzemenin ihtiyacından çok fazladır ve boşa gider.</p></figcaption></figure>
+                    <figure><svg id="e_mid" viewBox="0 0 300 180" aria-hidden="true"></svg><figcaption><h4 data-en="Uniform, gentler pulses">Uniform, daha zayıf darbeler</h4><p data-en="Less is wasted, but a large share stays in the part as heat.">Daha azı boşa gider, ama büyük bir bölümü parçada ısı olarak kalır.</p></figcaption></figure>
+                    <figure><svg id="e_ghz" viewBox="0 0 300 180" aria-hidden="true"></svg><figcaption><h4>GHz burst</h4><p data-en="Many small pulses add up in the same spot. Most of the energy removes material and little heat stays.">Çok sayıda küçük darbe aynı noktada birikir. Enerjinin çoğu malzemeyi kaldırır, geride az ısı kalır.</p></figcaption></figure>
+                </div>
+                <ul class="key"><li class="use" data-en="Removes material">Malzemeyi kaldırır</li><li class="waste" data-en="Wasted">Boşa gider</li><li class="left" data-en="Stays as heat">Isı olarak kalır</li></ul>
+                <p class="scale" data-en="Energy against depth below the surface. A simplified picture, not measured data.">Yüzeyden derine doğru enerji. Basitleştirilmiş bir çizimdir, ölçüm verisi değildir.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="burst" class="mist">
+        <div class="wrap">
+            <h2 data-en="You set the burst">Burst'ü siz ayarlarsınız</h2>
+            <p class="lead" data-en="Firing 200 nJ pulses at 2 GHz without a break would take a 400 W laser. A burst fires them in a group, then pauses, so 20 or 30 W is enough. You choose how long each burst lasts and how often it repeats.">200 nJ'lük darbeleri 2 GHz'de aralıksız göndermek 400 W'lık bir lazer isterdi. Burst, darbeleri bir grup halinde gönderip ara verir, böylece 20 veya 30 W yeter. Her burst'ün ne kadar süreceğini ve ne sıklıkta tekrarlanacağını siz seçersiniz.</p>
+            <div class="burst">
+                <h3 data-en="Set a DURO GHz LP burst">DURO GHz LP burst'ünü ayarlayın</h3>
+                <div class="controls">
+                    <fieldset><legend>Model</legend>
+                        <label><input type="radio" name="power" value="20" checked>LP20, 20 W</label>
+                        <label><input type="radio" name="power" value="30">LP30, 30 W</label>
+                    </fieldset>
+                    <fieldset><legend data-en="Pulse frequency">Darbe frekansı</legend>
+                        <label><input type="radio" name="ghz" value="1">1 GHz</label>
+                        <label><input type="radio" name="ghz" value="2" checked>2 GHz</label>
+                        <label><input type="radio" name="ghz" value="4">4 GHz*</label>
+                    </fieldset>
+                    <label><span><span data-en="Burst length">Burst süresi</span> <output id="ns_out"></output></span><input id="ns" type="range" min="150" max="1500" step="50" value="300"></label>
+                    <label><span><span data-en="Burst repetition rate">Burst tekrarlama frekansı</span> <output id="khz_out"></output></span><input id="khz" type="range" min="200" max="1000" step="50" value="200"></label>
+                </div>
+                <svg id="plot" viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"><path id="train"/><path id="zoom"/><path id="pulses"/></svg>
+                <p class="scale"><span data-en="Top: 10 µs of output, to scale. Bottom: one burst, 1 line = 50 pulses.">Üstte: 10 µs'lik çıkış, ölçekli. Altta: tek burst, 1 çizgi = 50 darbe.</span></p>
+                <p id="r_note" class="scale"></p>
+                <dl id="readout" aria-live="polite">
+                    <div><dt data-en="Pulses per burst">Burst başına darbe</dt><dd id="r_n"></dd></div>
+                    <div><dt data-en="Burst energy">Burst enerjisi</dt><dd id="r_burst"></dd></div>
+                    <div><dt data-en="Energy per pulse">Darbe enerjisi</dt><dd id="r_pulse"></dd></div>
+                </dl>
+            </div>
+        </div>
+    </section>
+
+    <section id="shape">
+        <div class="wrap">
+            <h2 data-en="Shape the burst to the job">Burst'ü işe göre şekillendirin</h2>
+            <p class="lead" data-en="Put more energy at the start, at the end or in the middle of the burst. Tell us the shape you need and we set it up for you.">Enerjiyi burst'ün başına, sonuna veya ortasına yoğunlaştırın. İhtiyacınız olan şekli söyleyin, sizin için hazırlayalım.</p>
+            <div class="burst">
+                <h3 data-en="Compare burst shapes">Burst şekillerini karşılaştırın</h3>
+                <div class="controls one stops" style="--n: 6">
+                    <fieldset><legend data-en="Shape">Şekil</legend>
+                        <label><input type="radio" name="shape" value="0"><span data-en="Falling">Azalan</span></label>
+                        <label><input type="radio" name="shape" value="1" checked><span data-en="Flat">Düz</span></label>
+                        <label><input type="radio" name="shape" value="2"><span data-en="Rising">Yükselen</span></label>
+                        <label><input type="radio" name="shape" value="3"><span data-en="Peak in the middle">Ortada tepe</span></label>
+                        <label><input type="radio" name="shape" value="4"><span data-en="Two steps">İki basamak</span></label>
+                        <label><input type="radio" name="shape" value="5"><span data-en="Custom">Size özel</span></label>
+                    </fieldset>
+                    <input id="morph" type="range" min="0" max="5" step="0.05" value="1" aria-label="Burst şekli" data-en-label="Burst shape">
+                </div>
+                <svg id="shape_plot" class="plot" viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"><path id="shape_lines"/></svg>
+                <p class="scale" data-en="Time runs from left to right, one line per group of pulses. Examples only: the burst energy is the same in each shape. Available on request.">Zaman soldan sağa ilerler, her çizgi bir darbe grubudur. Yalnızca örnektir: her şekilde burst enerjisi aynıdır. İstek üzerine sunulur.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="buildup" class="mist">
+        <div class="wrap">
+            <h2 data-en="Small pulses that add up">Birikerek güçlenen küçük darbeler</h2>
+            <p class="lead" data-en="Material comes off once its surface reaches a critical temperature. One strong pulse can do that. So can many small ones, if the surface has no time to cool in between.">Malzeme, yüzeyi kritik bir sıcaklığa ulaşınca kopar. Bunu tek bir güçlü darbe yapabilir. Yüzeyin arada soğumaya vakti yoksa çok sayıda küçük darbe de yapabilir.</p>
+            <div class="burst">
+                <h3 data-en="Surface temperature, pulse by pulse">Darbe darbe yüzey sıcaklığı</h3>
+                <div class="controls one stops" style="--n: 3">
+                    <fieldset><legend data-en="Same total energy, sent as">Aynı toplam enerji, şu şekilde</legend>
+                        <label><input type="radio" name="train" value="0"><span data-en="4 strong pulses">4 güçlü darbe</span></label>
+                        <label><input type="radio" name="train" value="1"><span data-en="16 small pulses, far apart">16 küçük darbe, seyrek</span></label>
+                        <label><input type="radio" name="train" value="2" checked><span data-en="16 small pulses, GHz burst">16 küçük darbe, GHz burst</span></label>
+                    </fieldset>
+                    <input id="slide" type="range" min="0" max="2" step="0.02" value="2" aria-label="Darbelerin gönderilme şekli" data-en-label="How the pulses are sent">
+                </div>
+                <svg id="temp_plot" class="plot" viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"><path id="temp"/><path id="removed"/><path id="critical" d="M0 90H1000"/></svg>
+                <p class="scale" data-en="Dashed line: critical temperature. White: pulses that remove material. The time axis is stretched so you can see each pulse.">Kesikli çizgi: kritik sıcaklık. Beyaz: malzeme kaldıran darbeler. Her darbe görünsün diye zaman ekseni genişletilmiştir.</p>
+                <dl class="readout" aria-live="polite">
+                    <div><dt data-en="Pulses that remove material">Malzeme kaldıran darbeler</dt><dd id="r_removed"></dd></div>
+                    <div><dt data-en="What happens">Sonuç</dt><dd id="r_train" class="words"></dd></div>
+                </dl>
+            </div>
+            <p class="note"><span data-en="Based on the simple model in our founding team's paper:">Kurucu ekibimizin makalesindeki basit modele dayanır:</span> <a href="https://www.nature.com/articles/nature18619" lang="en">Nature, 2016</a>.</p>
+        </div>
+    </section>
+
+    <section id="duration">
+        <div class="wrap">
+            <h2 data-en="Same energy, different pulse">Aynı enerji, farklı darbe</h2>
+            <p class="lead" data-en="A longer pulse carries practically the same energy with a lower peak. Use a short pulse for clean, cold cutting and a longer one for a gentler peak.">Daha uzun darbe, neredeyse aynı enerjiyi daha düşük tepe güçle taşır. Temiz ve soğuk kesim için kısa, daha yumuşak bir tepe için uzun darbe kullanın.</p>
+            <div class="burst">
+                <h3 data-en="Adjust the pulse duration">Darbe süresini ayarlayın</h3>
+                <div class="controls one"><label><span><span data-en="Pulse duration">Darbe süresi</span> <output id="ps_out"></output></span><input id="ps" type="range" min="0" max="100" step="1" value="15"></label></div>
+                <svg id="pulse_plot" class="plot" viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"><path id="pulse_shape"/></svg>
+                <p class="scale" data-en="One 200 nJ pulse. The filled area is the energy, so it stays the same. Not to scale: long pulses are drawn narrower than they are.">200 nJ'lük tek darbe. Dolu alan enerjidir, bu yüzden değişmez. Ölçekli değildir: uzun darbeler olduğundan dar çizilmiştir.</p>
+                <dl class="readout" aria-live="polite">
+                    <div><dt data-en="Pulse energy">Darbe enerjisi</dt><dd>200 nJ</dd></div>
+                    <div><dt data-en="Peak power">Tepe güç</dt><dd id="r_peak"></dd></div>
+                </dl>
+            </div>
+        </div>
+    </section>
+
+    <section id="story" class="dark">
+        <div class="wrap">
+            <h2 data-en="It began with rockets">Roketlerle başladı</h2>
+            <p class="lead" data-en="A spacecraft returning to Earth survives because its heat shield slowly burns off and takes the heat with it. Our lasers use the same idea at the scale of micrometres.">Dünya'ya dönen bir uzay aracı, ısı kalkanı yavaşça aşınıp ısıyı da götürdüğü için sağlam kalır. Lazerlerimiz aynı fikri mikrometre ölçeğinde kullanır.</p>
+            <ol class="story">
+                <li><h3>1934</h3><p data-en="The science fiction novel Triplanetary describes cooling by ablation.">Bilim kurgu romanı Triplanetary, ablasyonla soğutmayı anlatır.</p></li>
+                <li><h3 data-en="1950s">1950'ler</h3><p data-en="Heat shields that burn away protect rockets as they re-enter the atmosphere.">Aşınan ısı kalkanları, atmosfere dönen roketleri korur.</p></li>
+                <li><h3>2011</h3><p data-en="At Bilkent University, the team develops fiber lasers that fire in bursts.">Ekip, Bilkent Üniversitesi'nde burst halinde çalışan fiber lazerler geliştirir.</p></li>
+                <li><h3>2016</h3><p data-en="The team publishes ablation-cooled material removal in Nature, tested on metal, silicon, ceramic, tooth and soft tissue.">Ekip, ablasyonla soğutmalı malzeme işlemeyi Nature'da yayımlar. Yöntem metal, silikon, seramik, diş ve yumuşak dokuda denenir.</p></li>
+                <li><h3 data-en="Today">Bugün</h3><p data-en="DURO GHz lasers bring the method to industry, built entirely around optical fiber.">DURO GHz lazerler yöntemi, tamamen optik fiber üzerine kurulu bir tasarımla sanayiye taşır.</p></li>
+            </ol>
+            <p class="note"><span data-en="Read more:">Daha fazlası:</span> <a href="https://www.nature.com/articles/nature18619" lang="en">Nature, 2016</a>, <a href="https://doi.org/10.1109/JSTQE.2017.2771745" lang="en">IEEE Journal of Selected Topics in Quantum Electronics, 2018</a></p>
+        </div>
+    </section>
+
+    <section id="names" class="mist">
+        <div class="wrap">
+            <h2 data-en="The technology inside">İçindeki teknoloji</h2>
+            <p class="lead" data-en="Working names, not final.">Geçici isimler, henüz kesinleşmedi.</p>
+            <div id="tech"></div>
+        </div>
+    </section>
+</main>
+
+<footer class="dark">
+    <div class="wrap">
+        <img src="img/logo-light.webp" alt="Lumos Laser" width="480" height="111" loading="lazy">
+        <a href="https://www.linkedin.com/company/lumos-laser/">LinkedIn</a>
+        <a href="https://www.youtube.com/@lumoslaser7245">YouTube</a>
+        <a href="https://lumoslaser.com/about-cookies/" data-en="Cookies">Çerezler</a>
+        <img class="eu" src="img/eu.webp" alt="Avrupa Birliği" data-en-alt="European Union" width="101" height="30" loading="lazy">
+    </div>
+</footer>
+
+<dialog id="detail" aria-labelledby="d_title"><button class="close" type="button" data-en="Close">Kapat</button><div id="d_body"></div></dialog>
+<script src="data.js?v=aed3023a"></script>
+<script src="cut3d.js?v=d10645de"></script>
+<script src="app.js?v=8ac64f81"></script>
+</body>
+</html>

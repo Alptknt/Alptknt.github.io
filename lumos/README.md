@@ -2,11 +2,18 @@
 
 A design demo for a new lumoslaser.com, in Turkish and English. Live at https://alptknt.github.io/lumos/ (`?lang=en` opens it in English). Search engines are asked not to list it.
 
+## Versions
+`lumos/` is always the latest version. Older ones are complete, frozen copies in `v1/`, `v2/` and so on; `versions.html` lists them. To start a new version, copy the current files into the next folder, fix its `../` links as in `v1/index.html`, and add a picture and a card to `versions.html`.
+
+## Source material
+`Ref/` holds internal documents and CAD files. It is listed in `.gitignore` and must stay out of this public repository: use it to write original text and drawings, and publish only rendered images of the CAD.
+
 ## Edit it
-- `data.js`: products, applications, events and paper references. `L('Turkish', 'English')` holds both languages.
-- `index.html`: all other text. The Turkish is in the page and the English is in `data-en`.
-- `img/`: pictures, as WebP.
-- `node lumos/app.test.js` checks the burst calculator.
+- `data.js`: products, options, technology names (placeholders), applications, events and paper references. `L('Turkish', 'English')` holds both languages.
+- `index.html`, `lasers.html`, `technology.html`, `versions.html`: all other text. The Turkish is in the page and the English is in `data-en`. The header, footer and burst tool are repeated, so change them in every page.
+- `img/`: pictures, as WebP. `versa-turn.mp4` is the turning laser: rendered from the CAD in Blender, 12 seconds, one side resting every 3 seconds in step with `BEATS` in `data.js`. The CAD file has no colours, so these follow photos of the real laser: red top and front, everything else black, logo only on the front.
+- `cut3d.js`: the 3D block in the uniform/burst animation. Without WebGL the page shows the flat drawing instead.
+- `node lumos/app.test.js` checks the calculations behind the interactive tools.
 
 ## To fix on the current site
 - [ ] "Engineering Services" is public and still has lorem ipsum filler text.
@@ -18,6 +25,8 @@ A design demo for a new lumoslaser.com, in Turkish and English. Live at https://
 - [ ] Several lasers share the same photos.
 
 ## Before the demo replaces the real site
+- [ ] Proofread all specs and options.
+- [ ] Replace the placeholder technology names.
 - [ ] Confirm usage rights for the application images.
 - [ ] Get larger application photos; the current ones are about 340 px wide.
 - [ ] Have a colleague check the Turkish technical terms.

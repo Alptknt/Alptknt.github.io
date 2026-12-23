@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr" data-title-en="Lasers | Lumos Laser (design demo)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lazerler | Lumos Laser (tasarım demosu)</title>
+<meta name="description" content="Lumos Laser web sitesi için tasarım demosu. Güncel site: lumoslaser.com">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#151d29">
+<link rel="icon" href="../Reprate_Calculator/Lumos_Logo_32x32.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=66d324bb">
+</head>
+<body>
+<!-- Turkish is in the markup; data-en holds the English text that app.js swaps in. -->
+<a class="skip" href="#main" data-en="Skip to content">İçeriğe geç</a>
+<div class="demo"><div class="wrap"><a href="../">← Lab tools</a><a href="versions.html" data-en="Version 2 (all versions)">Sürüm 2 (tüm sürümler)</a><a class="current" href="https://lumoslaser.com/" data-en="Current site: lumoslaser.com">Güncel site: lumoslaser.com</a></div></div>
+
+<header>
+    <div class="wrap bar">
+        <a class="logo" href="index.html"><img src="img/logo.webp" alt="Lumos Laser" width="480" height="111"></a>
+        <button class="menu" type="button" aria-expanded="false" aria-controls="nav" data-en="Menu">Menü</button>
+        <nav id="nav">
+            <a aria-current="page" href="lasers.html" data-en="Lasers">Lazerler</a>
+            <a href="technology.html" data-en="Technology">Teknoloji</a>
+            <a href="index.html#applications" data-en="Applications">Uygulamalar</a>
+            <a href="index.html#about" data-en="About">Hakkımızda</a>
+            <a href="index.html#contact" data-en="Contact">İletişim</a>
+        </nav>
+        <div class="lang"><button type="button" data-lang="tr" aria-label="Türkçe">TR</button><button type="button" data-lang="en" aria-label="English">EN</button></div>
+    </div>
+</header>
+
+<main id="main">
+    <section class="intro">
+        <div class="wrap">
+            <h1 data-en="Lasers">Lazerler</h1>
+            <p data-en="Each laser comes with a standard specification. The options show what we can change for you.">Her lazerin standart özellikleri var. Seçenekler, sizin için neleri değiştirebileceğimizi gösterir.</p>
+        </div>
+    </section>
+    <!-- The laser turns by itself; app.js shows each fact while its side faces the visitor. -->
+    <section id="showcase" class="dark">
+        <div class="wrap">
+            <div>
+                <h2>DURO GHz Versa</h2>
+                <ul id="beats"></ul>
+                <div class="actions"><a class="btn light" href="#versa" data-en="Specs and options">Özellikler ve seçenekler</a><button id="spin" class="btn ghost" type="button"></button></div>
+            </div>
+            <video id="turn" src="img/versa-turn.mp4" poster="img/versa-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="DURO GHz Versa, kendi çevresinde dönüyor" data-en-label="DURO GHz Versa turning on the spot"></video>
+        </div>
+    </section>
+    <div id="products"></div>
+</main>
+
+<footer class="dark">
+    <div class="wrap">
+        <img src="img/logo-light.webp" alt="Lumos Laser" width="480" height="111" loading="lazy">
+        <a href="https://www.linkedin.com/company/lumos-laser/">LinkedIn</a>
+        <a href="https://www.youtube.com/@lumoslaser7245">YouTube</a>
+        <a href="https://lumoslaser.com/about-cookies/" data-en="Cookies">Çerezler</a>
+        <img class="eu" src="img/eu.webp" alt="Avrupa Birliği" data-en-alt="European Union" width="101" height="30" loading="lazy">
+    </div>
+</footer>
+
+<dialog id="detail" aria-labelledby="d_title"><button class="close" type="button" data-en="Close">Kapat</button><div id="d_body"></div></dialog>
+<script src="data.js?v=aed3023a"></script>
+<script src="app.js?v=8ac64f81"></script>
+</body>
+</html>

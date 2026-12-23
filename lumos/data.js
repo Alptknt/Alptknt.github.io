@@ -1,49 +1,81 @@
-// Content from lumoslaser.com. A plain string is the same in both languages.
+// A plain string is the same in both languages.
 const L = (tr, en) => ({ tr, en });
 const POLARIZATION = [L('Polarizasyon', 'Polarization'), L('Doğrusal', 'Linear')];
 const WAVELENGTH = [L('Dalga boyu', 'Wavelength'), '1035 ± 5 nm'];
 const POWER = L('Ortalama güç', 'Average power'), RATE = L('Darbe tekrarlama frekansı', 'Pulse repetition rate'),
     ENERGY = L('Darbe enerjisi', 'Pulse energy'), DURATION = L('Darbe süresi', 'Pulse duration'),
-    OUTPUT = L('Çıkış kontrolü', 'Output control'), BEAM = L('Işın kalitesi, M²', 'Beam quality, M²'),
+    OUT = L('Çıkış', 'Output'), FREQUENCY = L('GHz darbe frekansı', 'GHz pulse frequency'), BEAM = L('Işın kalitesi, M²', 'Beam quality, M²'),
     BURST_RATE = L('Burst tekrarlama frekansı', 'Burst repetition rate'), BURST_ENERGY = L('Burst enerjisi', 'Burst energy'),
-    BURST_LENGTH = L('Burst süresi', 'Burst length'), BURST_PULSES = L('Burst başına darbe', 'Pulses per burst'),
-    WIDTH = L('Spektrum genişliği', 'Spectral width');
+    BURST_LENGTH = L('Burst süresi', 'Burst length');
 const upTo = v => L(`En fazla ${v}`, `Up to ${v}`);
 
+// Draft specs, still to be proofread.
+// options: [name, description, asterisk note or nothing]
+const O = {
+    power: [L('Daha yüksek güç', 'Higher power'), L('30 W üzeri sürümler istek üzerine.', 'Versions above 30 W on request.')],
+    duration: [L('Ayarlanabilir darbe süresi', 'Adjustable pulse duration'), L("Darbeyi 500 fs ile 10 ps arasında uzatıp kısaltın.", 'Stretch or shorten the pulse between 500 fs and 10 ps.'), L('Darbe enerjisi neredeyse sabit kalır, tepe güç değişir.', 'The pulse energy stays practically constant; the peak power changes.')],
+    harmonic: [L('Yeşil veya UV çıkış', 'Green or UV output'), L('İkinci harmonik (515 nm) veya üçüncü harmonik (343 nm) modülü.', 'Second harmonic (515 nm) or third harmonic (343 nm) module.'), L('İkisinden biri seçilir.', 'Choose one of the two.')],
+    demand: [L('İsteğe bağlı burst', 'Burst on demand'), L("Burst'leri tek tek, siz istediğinizde tetikleyin.", 'Trigger single bursts exactly when you need them.')],
+    shape: [L('Burst şekli', 'Burst shape'), L("Enerjinin burst içindeki dağılımını işinize göre belirleyin.", 'Set how the energy is spread within the burst.'), L('Şekil önceden birlikte belirlenir. Ayrıntılar için bize yazın.', 'We agree the shape with you in advance. Contact us for details.')],
+    cooling: [L('Hava veya su soğutma', 'Air or water cooling'), L("Sisteminize uyanı seçin. Hava soğutma 30 W'a kadar.", 'Choose what suits your system. Air cooling up to 30 W.')]
+};
 const PRODUCTS = [
-    { id: 'lp', name: 'DURO GHz LP', key: L('30 W, 4 GHz burst', '30 W, 4 GHz bursts'), img: 'duro-lp', draw: 'draw-duro',
-        text: L('En hızlı mikroişleme için burst başına 6000 darbeye kadar çıkan, hava soğutmalı fiber lazer. Burst şekli ayarlanır; kasa farklı yönlerde monte edilebilir.',
-            'An air-cooled fiber laser with up to 6000 pulses in each burst, for the fastest micromachining. The burst shape is adjustable and the housing mounts in several positions.'),
+    { id: 'lp', name: 'DURO GHz LP', key: L('20 W veya 30 W, GHz burst', '20 W or 30 W, GHz bursts'), img: 'duro-lp', draw: 'draw-duro',
+        text: L("Hızlı ve hassas mikroişleme için GHz burst fiber lazer. Burst'ün süresini ve sıklığını siz ayarlarsınız, geri kalanını seçeneklerle işinize uydurursunuz.",
+            'A GHz burst fiber laser for fast, precise micromachining. You set the length and rate of the bursts, and fit the rest to your job with options.'),
         cols: ['LP20', 'LP30'],
-        facts: [[POWER, upTo('30 W')], [BURST_PULSES, upTo('6000')], [DURATION, '500 fs – 10 ps']],
-        specs: [[POWER, '20 W', '30 W'], [BURST_ENERGY, L("100 µJ (200 kHz'de)", '100 µJ (at 200 kHz)'), '150 µJ'], [ENERGY, '0–200 nJ', '0–300 nJ'], [RATE, '4 GHz'], [BURST_RATE, '200 kHz – 1 MHz'], [BURST_LENGTH, '150–1500 ns'], [BURST_PULSES, '600–6000'], [DURATION, L('500 fs – 10 ps, ayarlanabilir', '500 fs – 10 ps, adjustable')], WAVELENGTH, [WIDTH, '6–8 nm'], [L('Işın çapı', 'Beam diameter'), '2 mm', '~4 mm'], POLARIZATION, [OUTPUT, L("Tek burst'ten 200 kHz'e, isteğe bağlı burst", 'Single burst to 200 kHz, burst on demand')]] },
-    { id: 'uniform-ghz', name: 'DURO GHz Uniform', key: L('20 W, 1 GHz sürekli', '20 W, 1 GHz uniform'), img: 'duro-top', draw: 'draw-duro',
-        text: L("1 GHz'de kesintisiz, eşit aralıklı darbeler. Hızlı tarayıcılarla yüksek üretim hızı için; bakım gerektirmez.",
-            'Evenly spaced pulses at 1 GHz without a break, for high throughput with fast scanners. No maintenance needed.'),
-        facts: [[POWER, '20 W'], [RATE, '1 GHz'], [DURATION, '400 fs – 10 ps']],
-        specs: [[POWER, '20 W'], [RATE, '1 GHz'], [ENERGY, '20 nJ'], [DURATION, L('400 fs – 10 ps, isteğe bağlı ayar', '400 fs – 10 ps, optional adjustment')], WAVELENGTH, [WIDTH, '6–8 nm'], [BEAM, '< 1.15'], POLARIZATION, [OUTPUT, L('Analog modülasyon', 'Analog modulation')]] },
-    { id: 'versa', name: 'DURO GHz Versa', key: L('Burst ve sürekli mod', 'Burst and uniform modes'), img: 'gigamicro', draw: 'draw-versa',
-        text: L('Burst ve sürekli GHz modu tek modülde. Parlatma, hızlı işleme ve art arda gelen adımlar arasında lazer değiştirmeden geçiş yaparsınız.',
-            'Burst and uniform GHz modes in one module. Move between polishing, fast machining and multi-step work without changing lasers.'),
-        cols: [L('Burst modu', 'Burst mode'), L('Sürekli mod', 'Uniform mode')],
-        facts: [[POWER, '20 W'], [BURST_ENERGY, upTo('200 µJ')], [DURATION, '500 fs – 10 ps']],
-        specs: [[POWER, '20 W', '20 W'], [RATE, '4 GHz', '1 GHz'], [ENERGY, '200 nJ', '20 nJ'], [BURST_ENERGY, L("200 µJ (100 kHz'de)", '200 µJ (at 100 kHz)'), '–'], [BURST_RATE, '100 kHz – 1 MHz', '–'], [BURST_LENGTH, '150–1500 ns', '–'], [BURST_PULSES, '600–6000', '–'], [DURATION, L('500 fs – 10 ps, ayarlanabilir', '500 fs – 10 ps, adjustable')], WAVELENGTH, [BEAM, '< 1.15'], POLARIZATION, [OUTPUT, L('İsteğe bağlı burst', 'Burst on demand')]] },
-    { id: 'uniform', name: 'DURO Uniform fs & ps', key: L("200 µJ'e kadar darbe", 'Pulses up to 200 µJ'), img: 'duro-side', draw: 'draw-duro',
-        text: L('Orta ve yüksek darbe enerjisi isteyen mikroişleme ve bilimsel çalışmalar için. Femtosaniye veya pikosaniye sürümü seçilir.',
-            'For micromachining and research that need medium to high pulse energy. Choose the femtosecond or the picosecond version.'),
-        cols: ['fs', 'ps'],
-        facts: [[POWER, '20 W'], [ENERGY, upTo('200 µJ')], [DURATION, '400 fs – 10 ps']],
-        specs: [[POWER, '20 W'], [ENERGY, upTo('20 µJ'), upTo('200 µJ')], [DURATION, L('400 fs – 10 ps, isteğe bağlı ayar', '400 fs – 10 ps, optional adjustment'), '10 ps'], [RATE, upTo('1 MHz')], WAVELENGTH, [BEAM, '< 1.15'], POLARIZATION, [OUTPUT, L('İsteğe bağlı darbe', 'Pulse on demand')]] },
-    { id: 'solem', name: 'SOLEM', key: L('Bilim için, 100 fs altı', 'For science, under 100 fs'), img: 'solem',
-        text: L("100 fs'den kısa darbeler üreten, düşük gürültülü kompakt kaynak. Deneyler ve yükselteçleri beslemek için. 1550 nm sürümü de var.",
-            'A compact, low-noise source of pulses shorter than 100 fs, for experiments and for seeding amplifiers. Also available at 1550 nm.'),
-        facts: [[DURATION, '< 100 fs'], [RATE, upTo('150 MHz')], [ENERGY, upTo('2 nJ')]],
-        specs: [[DURATION, '< 100 fs'], [RATE, upTo('150 MHz')], [ENERGY, upTo('2 nJ')], WAVELENGTH, [WIDTH, '10–12 nm'], [L('Çıkış', 'Output'), L('Fiber veya serbest uzay', 'Fiber or free space')], POLARIZATION, [OUTPUT, L('Analog modülasyon', 'Analog modulation')]] },
-    { id: 'station', name: L('Mikroişleme istasyonu', 'Micromachining workstation'), key: L('250 nm en küçük detay', '250 nm smallest feature'), img: 'station', draw: 'draw-station',
-        text: L('DURO lazeri, galvo tarayıcıyı ve hassas konumlama tablalarını tek sistemde toplar. Laboratuvarlar, Ar-Ge merkezleri ve düşük adetli üretim için.',
-            'A DURO laser, galvo scanner and precision stages in one system, for labs, R&D centres and low-volume production.'),
-        facts: [[L('En küçük detay', 'Smallest feature'), '250 nm'], [L('Numune boyutu', 'Sample size'), '100 × 100 × 10 mm'], [L('Hassasiyet', 'Precision'), '0.2 µm']],
-        specs: [[L('Lazer', 'Laser'), 'DURO fs, DURO GHz, DURO Versa'], [L('Malzemeler', 'Materials'), L('Metal, cam, safir, polimer, silikon, seramik', 'Metals, glass, sapphire, polymers, silicon, ceramics')], [L('Numune boyutu', 'Sample size'), '100 × 100 × 10 mm'], [L('En küçük detay', 'Smallest feature'), '250 nm'], [L('Hassasiyet, tekrarlanabilirlik', 'Precision, repeatability'), '0.2 µm, 1 µm'], [L('Hareket', 'Motion'), L('3 eksen ile galvo tarayıcı veya yüksek NA objektif; 4. eksen isteğe bağlı', '3 axes with a galvo scanner or high-NA objective; 4th axis optional')], [L('Ayarlar', 'Controls'), L('Optik güç, polarizasyon, ışın boyutu', 'Optical power, polarization, beam size')], [L('Seçenekler', 'Options'), L('Mikroskop ve kamera, duman emişi', 'Microscope and camera, fume extraction')], [L('Boyutlar', 'Dimensions'), '1400 × 1200 × 1400 mm'], [L('Ağırlık', 'Weight'), L('~300 kg masaüstü, ~800 kg granit', '~300 kg benchtop, ~800 kg granite')], [L('Besleme', 'Power supply'), '220 VAC, 15 A']] }
+        facts: [[POWER, '20 W / 30 W'], [BURST_ENERGY, upTo('150 µJ')], [DURATION, '500 fs – 10 ps']],
+        specs: [[POWER, '20 W', '30 W'], [BURST_ENERGY, upTo('100 µJ'), upTo('150 µJ')], [ENERGY, upTo('200 nJ'), upTo('300 nJ')], [FREQUENCY, L('Standart 2 GHz. Siparişte 1–2 GHz arasında ek ücretsiz seçilir (±100 MHz)', '2 GHz as standard. Any value from 1 to 2 GHz at no extra cost, chosen at order (±100 MHz)')], [BURST_RATE, '200 kHz – 1 MHz'], [BURST_LENGTH, '150–1500 ns'], [DURATION, L('500 fs – 10 ps arasında; ayarlanabilir sürüm isteğe bağlı', 'Between 500 fs and 10 ps; adjustable as an option')], WAVELENGTH, POLARIZATION],
+        options: [[L('Değiştirilebilir darbe frekansı', 'Switchable pulse frequency'), L('Aynı lazerde seçtiğiniz frekansa ek olarak iki katı veya yarısı.', 'Your chosen frequency plus its double or its half, in the same laser.'), L("İki katı veya yarısı, ikisi birden değil. Örnek: 2 GHz ve 4 GHz, ya da 1.2 GHz ve 2.4 GHz.", 'Double or half, not both. For example 2 GHz and 4 GHz, or 1.2 GHz and 2.4 GHz.')],
+            O.duration, O.shape, O.demand, O.harmonic, O.power, O.cooling,
+            [L('Rack tipi kasa', 'Rack-mount housing'), L('Kabininize göre tasarlanır. Ölçüler için bize yazın.', 'Designed around your rack. Write to us about dimensions.')]] },
+    { id: 'versa', name: 'DURO GHz Versa', key: L('Burst ve uniform, tek lazerde', 'Burst and uniform in one laser'), img: 'versa', photo: 'gigamicro', draw: 'draw-versa',
+        text: L('İşinizi hem GHz burst hem uniform GHz ile deneyin ve iyi olanı seçin. Modlar arasında çalışırken, yalnızca yazılımla geçersiniz.',
+            'Try your job with GHz bursts and with uniform GHz pulses, then keep the one that works better. Switch modes on the fly, in software.'),
+        cols: [L('Burst modu', 'Burst mode'), L('Uniform mod', 'Uniform mode')],
+        facts: [[L('Mod geçişi', 'Mode switching'), L('Yazılımla, anında', 'In software, on the fly')], [POWER, '20 W'], [BURST_ENERGY, upTo('200 µJ')]],
+        specs: [[POWER, '20 W', '20 W'], [FREQUENCY, L('Siparişte belirlenir, ör. 4 GHz', 'Set at order, e.g. 4 GHz'), L('Siparişte belirlenir, ör. 1 GHz', 'Set at order, e.g. 1 GHz')], [ENERGY, upTo('200 nJ'), upTo('20 nJ')], [BURST_ENERGY, upTo('200 µJ'), '–'], [BURST_RATE, '100 kHz – 1 MHz', '–'], [BURST_LENGTH, '150–1500 ns', '–'], [DURATION, L('500 fs – 10 ps arasında; ayarlanabilir sürüm isteğe bağlı', 'Between 500 fs and 10 ps; adjustable as an option')], WAVELENGTH, [BEAM, '< 1.15'], POLARIZATION],
+        options: [O.duration, O.shape, O.demand, O.harmonic, O.cooling] },
+    { id: 'uniform', name: 'DURO Uniform', key: L("5 µJ'e kadar darbe", 'Pulses up to 5 µJ'), img: 'duro-side', draw: 'draw-duro',
+        text: L('Tek tek, yüksek enerjili darbeler isteyen işler için kompakt fiber lazer. Yüksek güçlü yükselteçleri beslemek için de kullanılabilir.',
+            'A compact fiber laser for work that needs single, high-energy pulses. It can also seed high-power amplifiers.'),
+        facts: [[ENERGY, upTo('5 µJ')], [RATE, upTo('1 MHz')], [DURATION, '150 fs – 30 ps']],
+        specs: [[ENERGY, upTo('5 µJ')], [RATE, L("En fazla 1 MHz; en yüksek frekansta darbe enerjisi düşer", 'Up to 1 MHz; the pulse energy is lower at the highest rate')], [DURATION, '150 fs – 30 ps'], WAVELENGTH, [L('Soğutma', 'Cooling'), L('Hava', 'Air')], POLARIZATION],
+        options: [[L('Femtosaniye veya pikosaniye', 'Femtosecond or picosecond'), L('Kompresörlü (fs) veya kompresörsüz (ps) sürüm.', 'With a compressor (fs) or without one (ps).')]] },
+    { id: 'solem', name: 'SOLEM', key: L('50–300 MHz fiber kaynak', '50–300 MHz fiber source'), img: 'solem',
+        text: L('Yükselteçleri beslemek, görüntüleme ve bilimsel çalışmalar için yaklaşık 100 fs darbeler üreten fiber lazer.',
+            'A fiber laser with pulses of about 100 fs, for seeding amplifiers, imaging and research.'),
+        facts: [[DURATION, '~100 fs'], [RATE, '50–300 MHz'], [OUT, L('Fiber veya serbest uzay', 'Fiber or free space')]],
+        specs: [[DURATION, '~100 fs'], [RATE, L('50–300 MHz, siparişte belirlenir', '50–300 MHz, set at order')], [ENERGY, L('Nanojoule düzeyinde, frekansa bağlı', 'Nanojoule level, depends on the rate')], [L('Dalga boyu', 'Wavelength'), L('1030, 1060 veya 1550 nm; yaklaşık 2 µm', '1030, 1060 or 1550 nm; about 2 µm')], [OUT, L('Fiber, serbest uzay veya ikisi birden', 'Fiber, free space or both')], POLARIZATION],
+        options: [[L('Diğer dalga boyları', 'Other wavelengths'), L('Aradığınız dalga boyunu sorun.', 'Ask us about the wavelength you need.')]] },
+    { id: 'station', name: L('Mikroişleme istasyonu', 'Micromachining workstation'), key: L('Masaüstü sistem', 'Desktop system'), img: 'station', draw: 'draw-station',
+        text: L('Lazerlerimizi tarama ve konumlama sistemleriyle birleştiriyoruz. Masaüstü sistemleri kendimiz, daha büyük üretim sistemlerini iş ortaklarımızla kuruyoruz.',
+            'We combine our lasers with scanning and positioning systems. We build desktop systems ourselves and larger production systems with partners.'),
+        facts: [[L('Lazer', 'Laser'), 'DURO'], [L('Hareket', 'Motion'), L('Galvo tarayıcı ve tablalar', 'Galvo scanner and stages')], [L('Ölçek', 'Scale'), L('Masaüstü', 'Desktop')]],
+        specs: [[L('Lazer', 'Laser'), L('Herhangi bir DURO', 'Any DURO')], [L('Hareket', 'Motion'), L('Galvo tarayıcı ve hassas tablalar', 'Galvo scanner and precision stages')]],
+        options: [[L('Işın şekillendirme', 'Beam shaping'), L('Işın profilini uygulamanıza göre seçin.', 'Choose the beam profile for your application.')], [L('Makine entegrasyonu', 'Machine integration'), L('Lazerlerimizi mevcut makinenize bağlayalım.', 'We fit our lasers to the machine you already have.')]] },
+    { id: 'custom', name: L('Size özel', 'Custom'), key: L('Aradığınız burada yok mu?', 'Not seeing what you need?'), img: 'duro-top',
+        text: L('İhtiyacınız bu listeye uymuyorsa bize anlatın. Size özel lazer, uygulama ve proses geliştiriyoruz.',
+            'If your job does not fit this list, tell us about it. We develop custom lasers, applications and processes.'),
+        facts: [[L('Lazer', 'Laser'), L('Femtosaniye ve pikosaniye', 'Femtosecond and picosecond')], [L('Darbeler', 'Pulses'), L('GHz burst veya uniform', 'GHz burst or uniform')], [L('Destek', 'Support'), L('Uygulama ve proses geliştirme', 'Application and process development')]],
+        specs: [[L('Lazer', 'Laser'), L('Femtosaniye veya pikosaniye; daha yüksek güç veya darbe enerjisi', 'Femtosecond or picosecond; higher power or pulse energy')], [L('Darbeler', 'Pulses'), L('GHz burst veya uniform', 'GHz burst or uniform')], [L('Uygulama', 'Application'), L('Numunenizle deneme ve parametre bulma', 'Trials and parameter search on your sample')]],
+        options: [] }
+];
+
+// Placeholder names, to be replaced.
+const TECH = [
+    { name: 'Sparkwake', what: L('Otomatik mod kilitleme', 'Automatic mode-locking'), text: L('Lazer kendi kendine çalışmaya başlar, sizin ayar yapmanız gerekmez.', 'The laser starts up by itself, with nothing for you to align.'), where: L('Bütün lazerlerde', 'In every laser') },
+    { name: 'Wardlight', what: L('Yükselteç koruması', 'Amplifier protection'), text: L('Yükselteci izler ve bir sorunda onu korumaya alır.', 'Watches the amplifier and protects it when something goes wrong.'), where: L("DURO lazerlerde", 'In DURO lasers') },
+    { name: 'Twinpace', what: L('Değiştirilebilir darbe frekansı', 'Switchable pulse frequency'), text: L('Tek lazerde ana frekans ile iki katı veya yarısı.', 'The main frequency plus its double or half, in one laser.'), where: L('DURO GHz LP seçeneği', 'DURO GHz LP option') },
+    { name: 'Burstweave', what: L('Burst şekillendirme', 'Burst shaping'), text: L("Enerjiyi burst içinde işin istediği yere koyar.", 'Puts the energy where the job needs it within the burst.'), where: L('DURO GHz seçeneği', 'DURO GHz option') }
+];
+
+// Shown in turn while the DURO GHz Versa turns: one for each side, in this order.
+const BEATS = [
+    [L('Burst ve uniform', 'Burst and uniform'), L('İki mod, tek lazerde', 'Two modes in one laser')],
+    ['20 W', L('Hava veya su soğutmalı', 'Air or water cooled')],
+    [L("200 µJ'e kadar", 'Up to 200 µJ'), L('Burst başına enerji', 'Energy per burst')],
+    [L('Anında geçiş', 'Switches on the fly'), L('Modlar arasında, yalnızca yazılımla', 'Between modes, in software')]
 ];
 
 const APPS = [
@@ -78,7 +110,7 @@ const APPS = [
         text: L('Altın, platin ve safir kristali ısıl gerilim ve şekil bozulması olmadan keser, işler ve kazır.', 'Cuts, machines and engraves gold, platinum and sapphire crystal without heat stress or distortion.'),
         list: L(['Dişli ve yaylar', 'Kadran ve kasa gravürü', 'Safir kristal kesimi'], ['Gears and springs', 'Dial and case engraving', 'Sapphire crystal cutting']) },
     { id: 'tissue', name: L('Biyolojik doku işleme', 'Biological tissue processing'),
-        text: L('Düşük darbe enerjisi hücre ve dokuya verilen zararı azaltır. Aynı lazer cerrahi, spektroskopi ve doğrusal olmayan görüntüleme için kullanılabilir.', 'Low pulse energy limits damage to cells and tissue. The same laser can serve surgery, spectroscopy and nonlinear imaging.'),
+        text: L('Düşük darbe enerjisi hücre ve dokuya verilen zararı azaltır. Kurucu ekibimiz ablasyonla soğutmayı diş, beyin dokusu ve korneada denedi. Aynı lazer cerrahi, spektroskopi ve doğrusal olmayan görüntüleme için kullanılabilir.', 'Low pulse energy limits damage to cells and tissue. Our founding team tested ablation cooling on tooth, brain tissue and cornea. The same laser can serve surgery, spectroscopy and nonlinear imaging.'),
         list: L(['Nanocerrahi araştırmaları', 'Fiber lazerle endoskopik uygulamalar', 'Görüntüleme ve spektroskopi'], ['Nanosurgery research', 'Endoscopic use, thanks to the fiber laser', 'Imaging and spectroscopy']) }
 ];
 
@@ -105,6 +137,7 @@ const REFS = {
         "Wang, Qinxin, et al. “Drilling of aluminum and copper films with femtosecond double-pulse laser.” Optics & Laser Technology 80 (2016): 116-124."
     ],
     "tissue": [
+        "Kerse, Can, et al. “Ablation-cooled material removal with ultrafast bursts of pulses.” Nature 537 (2016): 84-88.",
         "de Medeiros, Gustavo, et al. “Cell and tissue manipulation with ultrashort infrared laser pulses in light-sheet microscopy.” Scientific reports 10.1 (2020): 1942.",
         "Hoy, Christopher L., et al. “Clinical ultrafast laser surgery: recent advances and future directions.” IEEE Journal of Selected Topics in Quantum Electronics 20.2 (2013): 242-255.",
         "Yavaş, Seydi, et al. “Fiber laser-microscope system for femtosecond photodisruption of biological samples.” Biomedical optics express 3.3 (2012): 605-611.",

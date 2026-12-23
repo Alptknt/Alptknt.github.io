@@ -2,9 +2,9 @@
 // Adds ?v=<content hash> to the pages' own style and script links, so a browser never mixes a new page with old files.
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 
-for (const dir of ['.', ...fs.readdirSync('.', { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('.')).map(d => d.name)]) {
-    const page = path.join(dir, 'index.html');
-    if (!fs.existsSync(page)) continue;
+for (const file of fs.readdirSync('.', { recursive: true })) {
+    if (!file.endsWith('.html') || /(^|[\\/])(\.|node_modules)/.test(file)) continue;
+    const page = file, dir = path.dirname(file);
     const before = fs.readFileSync(page, 'utf8');
     const after = before.replace(/((?:src|href)=")([^":?]+\.(?:css|js))(?:\?v=\w+)?"/g, (_, attr, file) => {
         // Line endings differ between Windows and GitHub, so they don't count.

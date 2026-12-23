@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-title-en="Lumos Laser: GHz burst femtosecond lasers (design demo)">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,20 +11,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=e694118d">
+<link rel="stylesheet" href="styles.css?v=66d324bb">
 </head>
 <body>
 <!-- Turkish is in the markup; data-en holds the English text that app.js swaps in. -->
 <a class="skip" href="#main" data-en="Skip to content">İçeriğe geç</a>
-<div class="demo"><div class="wrap"><a href="../">← Lab tools</a><span data-en="Design demo">Tasarım demosu</span><a class="current" href="https://lumoslaser.com/" data-en="Current site: lumoslaser.com">Güncel site: lumoslaser.com</a></div></div>
+<div class="demo"><div class="wrap"><a href="../">← Lab tools</a><a href="versions.html" data-en="Version 2 (all versions)">Sürüm 2 (tüm sürümler)</a><a class="current" href="https://lumoslaser.com/" data-en="Current site: lumoslaser.com">Güncel site: lumoslaser.com</a></div></div>
 
 <header>
     <div class="wrap bar">
         <a class="logo" href="#main"><img src="img/logo.webp" alt="Lumos Laser" width="480" height="111"></a>
         <button class="menu" type="button" aria-expanded="false" aria-controls="nav" data-en="Menu">Menü</button>
         <nav id="nav">
-            <a href="#lasers" data-en="Lasers">Lazerler</a>
-            <a href="#technology" data-en="Technology">Teknoloji</a>
+            <a href="lasers.html" data-en="Lasers">Lazerler</a>
+            <a href="technology.html" data-en="Technology">Teknoloji</a>
             <a href="#applications" data-en="Applications">Uygulamalar</a>
             <a href="#about" data-en="About">Hakkımızda</a>
             <a href="#contact" data-en="Contact">İletişim</a>
@@ -52,7 +52,7 @@
     <section id="lasers">
         <div class="stage">
             <div class="wrap">
-                <h2 data-en="Five lasers and a workstation">Beş lazer, bir iş istasyonu</h2>
+                <h2 data-en="Find your laser">Lazerinizi bulun</h2>
                 <div id="picker" role="group" aria-label="Ürünler" data-en-label="Products"></div>
                 <div id="slides"></div>
             </div>
@@ -62,30 +62,38 @@
     <section id="technology" class="dark">
         <div class="wrap">
             <div class="tech-text">
-                <h2 data-en="Each burst carries its own heat away">Her burst kendi ısısını uzaklaştırır</h2>
+                <h2 data-en="Faster where it matters*">Önemli olan yerde daha hızlı*</h2>
                 <div>
-                    <p data-en="At 4 GHz the pulses arrive so close together that each one removes material still hot from the last, and the heat leaves with it. This is ablation cooling. It removes material fast with a low-power, lean laser.">4 GHz'de darbeler o kadar sık gelir ki her darbe, bir öncekinin ısıttığı malzemeyi koparır; ısı da onunla birlikte gider. Buna ablasyonla soğutma denir. Düşük güçlü, yalın bir lazerle yüksek işleme hızı sağlar.</p>
+                    <p data-en="At GHz rates the pulses arrive so close together that each one removes material still hot from the last, and the heat leaves with it. This is ablation cooling. It removes material fast with a low-power, lean laser.">GHz frekanslarında darbeler o kadar sık gelir ki her darbe, bir öncekinin ısıttığı malzemeyi koparır; ısı da onunla birlikte gider. Buna ablasyonla soğutma denir. Düşük güçlü, yalın bir lazerle yüksek işleme hızı sağlar.</p>
                     <p data-en="Our founding team invented the method at Bilkent University's Ultrafast Optics Laboratory and published it in Nature in 2016.">Yöntemi, kurucu ekibimiz Bilkent Üniversitesi Ultrahızlı Optik Laboratuvarı'nda geliştirdi ve 2016'da Nature'da yayımladı.</p>
                 </div>
             </div>
             <div class="burst">
-                <h3 data-en="Shape a DURO GHz LP burst">DURO GHz LP burst'ünü ayarlayın</h3>
+                <h3 data-en="Set a DURO GHz LP burst">DURO GHz LP burst'ünü ayarlayın</h3>
                 <div class="controls">
                     <fieldset><legend>Model</legend>
                         <label><input type="radio" name="power" value="20" checked>LP20, 20 W</label>
                         <label><input type="radio" name="power" value="30">LP30, 30 W</label>
+                    </fieldset>
+                    <fieldset><legend data-en="Pulse frequency">Darbe frekansı</legend>
+                        <label><input type="radio" name="ghz" value="1">1 GHz</label>
+                        <label><input type="radio" name="ghz" value="2" checked>2 GHz</label>
+                        <label><input type="radio" name="ghz" value="4">4 GHz*</label>
                     </fieldset>
                     <label><span><span data-en="Burst length">Burst süresi</span> <output id="ns_out"></output></span><input id="ns" type="range" min="150" max="1500" step="50" value="300"></label>
                     <label><span><span data-en="Burst repetition rate">Burst tekrarlama frekansı</span> <output id="khz_out"></output></span><input id="khz" type="range" min="200" max="1000" step="50" value="200"></label>
                 </div>
                 <svg id="plot" viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"><path id="train"/><path id="zoom"/><path id="pulses"/></svg>
                 <p class="scale"><span data-en="Top: 10 µs of output, to scale. Bottom: one burst, 1 line = 50 pulses.">Üstte: 10 µs'lik çıkış, ölçekli. Altta: tek burst, 1 çizgi = 50 darbe.</span></p>
+                <p id="r_note" class="scale"></p>
                 <dl id="readout" aria-live="polite">
                     <div><dt data-en="Pulses per burst">Burst başına darbe</dt><dd id="r_n"></dd></div>
                     <div><dt data-en="Burst energy">Burst enerjisi</dt><dd id="r_burst"></dd></div>
                     <div><dt data-en="Energy per pulse">Darbe enerjisi</dt><dd id="r_pulse"></dd></div>
                 </dl>
             </div>
+            <p class="note" data-en="* Not in every material or every job. The gain depends on the material, the energy and the burst settings. Send us your sample and we will look at it together.">* Her malzemede ve her işte değil. Kazanç; malzemeye, enerjiye ve burst ayarlarına bağlıdır. Numunenizi gönderin, birlikte bakalım.</p>
+            <a class="btn light" href="technology.html" data-en="See how the technology works">Teknolojinin nasıl çalıştığını görün</a>
         </div>
     </section>
 
@@ -143,7 +151,7 @@
 </footer>
 
 <dialog id="detail" aria-labelledby="d_title"><button class="close" type="button" data-en="Close">Kapat</button><div id="d_body"></div></dialog>
-<script src="data.js?v=594d8ae1"></script>
-<script src="app.js?v=0d622648"></script>
+<script src="data.js?v=aed3023a"></script>
+<script src="app.js?v=8ac64f81"></script>
 </body>
 </html>
