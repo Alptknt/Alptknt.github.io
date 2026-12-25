@@ -64,7 +64,7 @@
             <div class="tech-text">
                 <h2 data-en="Faster where it matters*">Önemli olan yerde daha hızlı*</h2>
                 <div>
-                    <p data-en="At GHz rates the pulses arrive so close together that each one removes material still hot from the last, and the heat leaves with it. This is ablation cooling. It removes material fast with a low-power, lean laser.">GHz frekanslarında darbeler o kadar sık gelir ki her darbe, bir öncekinin ısıttığı malzemeyi koparır; ısı da onunla birlikte gider. Buna ablasyonla soğutma denir. Düşük güçlü, yalın bir lazerle yüksek işleme hızı sağlar.</p>
+                    <p data-en="At GHz rates the pulses arrive so close together that each one removes material still hot from the last, removing the thermal energy with it. This is ablation cooling. It removes material fast with a low-power, lean laser.">GHz frekanslarında darbeler o kadar sık gelir ki her darbe, bir öncekinin ısıttığı malzemeyi kaldırır, ısıl enerjiyi de onunla birlikte uzaklaştırır. Buna ablasyonla soğutma denir. Düşük güçlü, yalın bir lazerle yüksek işleme hızı sağlar.</p>
                     <p data-en="Our founding team invented the method at Bilkent University's Ultrafast Optics Laboratory and published it in Nature in 2016.">Yöntemi, kurucu ekibimiz Bilkent Üniversitesi Ultrahızlı Optik Laboratuvarı'nda geliştirdi ve 2016'da Nature'da yayımladı.</p>
                 </div>
             </div>
@@ -80,7 +80,7 @@
                         <label><input type="radio" name="ghz" value="2" checked>2 GHz</label>
                         <label><input type="radio" name="ghz" value="4">4 GHz*</label>
                     </fieldset>
-                    <label><span><span data-en="Burst length">Burst süresi</span> <output id="ns_out"></output></span><input id="ns" type="range" min="150" max="1500" step="50" value="300"></label>
+                    <label><span><span data-en="Burst length">Burst süresi</span> <output id="ns_out"></output></span><input id="ns" type="range" min="150" max="2000" step="50" value="300"></label>
                     <label><span><span data-en="Burst repetition rate">Burst tekrarlama frekansı</span> <output id="khz_out"></output></span><input id="khz" type="range" min="200" max="1000" step="50" value="200"></label>
                 </div>
                 <svg id="plot" viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"><path id="train"/><path id="zoom"/><path id="pulses"/></svg>
@@ -110,8 +110,8 @@
                 <img src="img/talk.webp" width="1200" height="900" loading="lazy" alt="Lasers in Action 2023, Bursa: Lumos Laser sunumu" data-en-alt="Lumos Laser talk at Lasers in Action 2023, Bursa">
                 <div>
                     <h2 data-en="Inventors becoming innovators">Mucitlikten yenilikçiliğe</h2>
-                    <p data-en="Lumos Laser designs and builds ultrafast laser systems in Istanbul for micromachining, additive manufacturing and spectroscopy. We invented the GHz burst method in the lab. Since then we have worked on making it an industrial tool.">Lumos Laser, İstanbul'da mikroişleme, eklemeli imalat ve spektroskopi için ultrahızlı lazer sistemleri tasarlar ve üretir. GHz burst yöntemini laboratuvarda geliştirdik. O günden beri onu endüstriyel bir araca dönüştürüyoruz.</p>
-                    <p data-en="We work with universities and engineering companies. Our intraocular lens project is supported by the EU PULSATE programme and TÜBİTAK.">Üniversiteler ve mühendislik şirketleriyle birlikte çalışıyoruz. Göz içi lens projemiz AB PULSATE programı ve TÜBİTAK tarafından destekleniyor.</p>
+                    <p data-en="Lumos Laser designs and builds ultrafast fiber laser systems in Istanbul for micromachining, additive manufacturing and spectroscopy.">Lumos Laser, İstanbul'da mikroişleme, eklemeli imalat ve spektroskopi için ultrahızlı fiber lazer sistemleri tasarlar ve üretir.</p>
+                    <p data-en="Lumos Laser, a spin-off company of the Bilkent UFOLAB group, specializes in developing and producing ultrashort pulse lasers for ablation-cooled material removal using all-fiber technology.">Bilkent UFOLAB grubundan doğan Lumos Laser, tamamen fiber teknolojisiyle, ablasyonla soğutmalı malzeme işleme için ultra kısa darbeli lazerler geliştirme ve üretme konusunda uzmandır.</p>
                     <h3 data-en="Published research">Yayınlar</h3>
                     <ul class="papers">
                         <li><a href="https://www.nature.com/articles/nature18619" lang="en">Ablation-cooled material removal with ultrafast bursts of pulses</a><span>Nature, 2016</span></li>
@@ -151,7 +151,7 @@
 </footer>
 
 <dialog id="detail" aria-labelledby="d_title"><button class="close" type="button" data-en="Close">Kapat</button><div id="d_body"></div></dialog>
-<script src="data.js?v=a5edbee7"></script>
-<script src="app.js?v=9d3f6efc"></script>
+<script src="data.js?v=69ad3a5a"></script>
+<script src="app.js?v=32fbf98e"></script>
 </body>
 </html>

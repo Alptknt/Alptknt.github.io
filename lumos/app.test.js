@@ -1,12 +1,16 @@
 // Run: node lumos/app.test.js
 const assert = require('node:assert');
-const { burst, train, spread, peak, shaped, blended, picoseconds, SHAPES } = require('./app.js');
+const { burst, longest, train, spread, peak, shaped, blended, picoseconds, SHAPES } = require('./app.js');
 // DURO GHz LP limits: 100/150 µJ at 200 kHz, at most 200/300 nJ per pulse.
 assert.deepEqual(burst(20, 200, 500, 2), { pulses: 1000, pulseNJ: 100, burstUJ: 100, limited: false });
 assert.equal(burst(30, 200, 250, 2).burstUJ, 150);
 assert.equal(burst(30, 200, 250, 2).limited, false);
 assert.deepEqual(burst(20, 200, 150, 2), { pulses: 300, pulseNJ: 200, burstUJ: 60, limited: true });
-assert.equal(burst(20, 200, 1500, 4).pulses, 6000);
+assert.equal(burst(20, 200, 2000, 4).pulses, 8000);
+// A burst always ends before the next one starts.
+assert.equal(longest(200), 2000);
+assert.equal(longest(1000), 950);
+for (let kHz = 200; kHz <= 1000; kHz += 50) assert(longest(kHz) < 1e6 / kHz, 'burst length at ' + kHz);
 // The same total energy: four strong pulses all remove material, small ones only when they come quickly.
 const removing = at => train(at).filter(p => p.rise && p.peak >= 1).length;
 assert.equal(removing(0), 4);
@@ -28,7 +32,7 @@ for (let at = 0; at <= 5; at += .25) {
     assert(Math.min(...b) > 0 && Math.max(...b) * 110 < 250, 'height at ' + at);
 }
 SHAPES.forEach((kind, i) => assert.deepEqual(blended(i, 60).map(v => v.toFixed(9)), shaped(kind, 60).map(v => v.toFixed(9))));
-assert.equal(picoseconds(0), .3);
-assert.equal(picoseconds(15), .51);
+assert.equal(picoseconds(0), .35);
+assert.equal(picoseconds(15), .58);
 assert.equal(picoseconds(100), 10);
 console.log('ok');

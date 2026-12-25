@@ -12,7 +12,7 @@ A design demo for a new lumoslaser.com, in Turkish and English. Live at https://
 - `data.js`: products, options, technology names (placeholders), applications, events and paper references. `L('Turkish', 'English')` holds both languages.
 - `index.html`, `lasers.html`, `technology.html`, `versions.html`: all other text. The Turkish is in the page and the English is in `data-en`. The header, footer and burst tool are repeated, so change them in every page.
 - `img/`: pictures, as WebP. `<img>-turn.mp4` are the turning lasers: rendered from the CAD in Blender, 12 seconds, one side resting every 3 seconds in step with the product's `beats` in `data.js`. A product with `beats` needs its video, `<img>-poster.webp` and `<img>.webp`. The CAD files have no colours, so these follow photos of the real lasers: red top and front, everything else black, logo only on the front. Laser safety labels are left out on purpose.
-- `cut3d.js`: the 3D block in the uniform/burst animation. Without WebGL the page shows the flat drawing instead.
+- `cut3d.js`: the 3D block in the uniform/burst animation. Without WebGL, or on a computer too slow for it, the page shows the flat drawing instead.
 - `node lumos/app.test.js` checks the calculations behind the interactive tools.
 
 ## To fix on the current site
@@ -26,6 +26,7 @@ A design demo for a new lumoslaser.com, in Turkish and English. Live at https://
 
 ## Before the demo replaces the real site
 - [ ] Proofread all specs and options.
+- [ ] Settle and remove the two "Hamit Hoca" remarks in SOLEM's specs (`data.js`).
 - [ ] Replace the placeholder technology names.
 - [ ] Confirm usage rights for the application images.
 - [ ] Get larger application photos; the current ones are about 340 px wide.

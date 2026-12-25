@@ -4,21 +4,27 @@ function burst(watts, kHz, ns, ghz) {
     const pulseNJ = Math.min(limit, full);
     return { pulses, pulseNJ, burstUJ: pulseNJ * pulses / 1000, limited: full > limit };
 }
+// The longest burst in ns, in steps of 50, that still leaves a pause before the next one.
+const longest = kHz => Math.min(2000, Math.ceil(1e6 / kHz / 50) * 50 - 50);
 
 // Surface temperature, after the simple model in Nature 2016; 1 is the critical temperature, gap is in thermal relaxation times.
 // Each pulse adds a rise that cools as 1 / sqrt(1 + t). Anything above 1 leaves with the removed material.
-function heating(rises, gap) {
+// `rest` is how long the cooling after the last pulse is followed, in gaps.
+function heating(rises, gap, rest) {
     const kept = [], temp = t => kept.reduce((sum, a, i) => sum + a / Math.sqrt(1 + t - i * gap), 0);
     return rises.map((rise, i) => {
         const base = temp(i * gap), peak = base + rise, top = Math.min(1, peak);
         kept.push(top - base);
-        return { rise, base, peak, top, cooling: Array.from({ length: 24 }, (_, k) => temp((i + ((k + 1) / 24) ** 2) * gap)) };
+        return { rise, base, peak, top, cooling: Array.from({ length: 24 }, (_, k) => temp((i + ((k + 1) / 24) ** 2 * (i < rises.length - 1 ? 1 : rest)) * gap)) };
     });
 }
 // 0: four strong pulses. 1: each split into four small ones over the same time. 2: the same small pulses packed into a burst.
+// They are drawn closer together as they are packed: `pitch` is the distance between pulses, 1 when far apart.
+const pitch = at => 1 - .65 * Math.max(0, at - 1);
+const tail = at => 16 / pitch(at) - 15.15;
 function train(at) {
     const split = Math.min(1, at), packed = Math.max(0, at - 1);
-    return heating(Array.from({ length: 16 }, (_, i) => i % 4 ? .3 * split : 1.2 - .9 * split), 12.5 * (.15 / 12.5) ** packed);
+    return heating(Array.from({ length: 16 }, (_, i) => i % 4 ? .3 * split : 1.2 - .9 * split), 12.5 * (.15 / 12.5) ** packed, tail(at));
 }
 
 // How far heat diffuses, in µm: sqrt(4 D t), with D in mm²/s and t in ns.
@@ -44,10 +50,10 @@ function blended(at, n) {
     const i = Math.min(SHAPES.length - 2, Math.floor(at)), a = shaped(SHAPES[i], n), b = shaped(SHAPES[i + 1], n);
     return a.map((v, k) => v + (b[k] - v) * (at - i));
 }
-// The slider runs from 0 to 100 and covers 300 fs to 10 ps evenly on a log scale.
-const picoseconds = v => +(.3 * (10 / .3) ** (v / 100)).toPrecision(2);
+// The slider runs from 0 to 100 and covers 350 fs to 10 ps evenly on a log scale.
+const picoseconds = v => +(.35 * (10 / .35) ** (v / 100)).toPrecision(2);
 
-if (typeof module !== 'undefined') module.exports = { burst, train, spread, peak, shaped, blended, picoseconds, SHAPES };
+if (typeof module !== 'undefined') module.exports = { burst, longest, train, spread, peak, shaped, blended, picoseconds, SHAPES };
 else start();
 
 function start() {
@@ -180,11 +186,11 @@ function start() {
         $('r_ghz').textContent = distance(spread(D, .5));
     }
 
-    // The same energy as one big pulse or as 22 small ones, over a loop: 5.2 s of pulses, a rest, then a fresh block.
-    const LOOP = 7.8, FIRING = 5.2, PULSES = 22;
+    // The same energy as one big pulse or as 22 small ones: 5.2 s of pulses, then a rest.
+    const END = 7, FIRING = 5.2, PULSES = 22;
     let flat = false, scenes;
     function drawCut(s) {
-        const x = Math.min(1, s / FIRING), fresh = 1 - Math.min(1, Math.max(0, (s - 7.2) / .5)), grow = Math.sqrt(x);
+        const x = Math.min(1, s / FIRING), grow = Math.sqrt(x);
         // The burst hole ends 2.5 times as deep: enough to say "faster" without implying a measured gain.
         const deep = Math.min(1, Math.max(0, x - .02) * 25), n = Math.min(PULSES - 1, Math.floor(x * PULSES)), pulse = x * PULSES - n, on = x > 0 && x < 1 ? 1 : 0;
         // Each pulse flashes, then cuts its share of the hole. The flashes stay small and about four a second, so they are comfortable to watch.
@@ -195,26 +201,37 @@ function start() {
                 const [h, c, b] = ['.heat', '.hole', '.beam'].map(q => $(id).querySelector(q));
                 h.setAttribute('d', heat); c.setAttribute('d', hole); b.style.opacity = beam;
             };
-            set('cut_u', bowl(26 + 120 * grow * fresh, (36 * deep + 110 * grow) * fresh), bowl(26, 36 * deep * fresh), x < .06 ? on : 0);
-            set('cut_b', bowl(31, (90 * cut + 6) * fresh), bowl(26, 90 * cut * fresh), pulse < .35 ? on : 0);
+            set('cut_u', bowl(26 + 120 * grow, 36 * deep + 110 * grow), bowl(26, 36 * deep), x < .06 ? on : 0);
+            set('cut_b', bowl(31, 90 * cut + 6), bowl(26, 90 * cut), pulse < .35 ? on : 0);
             return;
         }
-        const turn = .1 * Math.sin(2 * Math.PI * s / LOOP), late = Math.max(0, x - .06);
-        scenes[0]({ turn, depth: .27 * deep * fresh, heat: .85 * grow * deep * fresh, hot: Math.exp(-late * 7) * deep, beam: x < .06 ? on : Math.exp(-late * 60) * on, spark: on, age: Math.min(1, late * 3.2), seed: 0 });
-        scenes[1]({ turn, depth: .675 * cut * fresh, heat: (.075 + .035 * flash) * Math.min(1, x * 16) * fresh, hot: on * (.35 + .65 * flash), beam: 1.15 * flash, spark: on, age: pulse, seed: n + 1 });
+        const turn = .1 * Math.sin(2 * Math.PI * s / END), late = Math.max(0, x - .06);
+        scenes[0]({ turn, depth: .27 * deep, heat: .85 * grow * deep, hot: Math.exp(-late * 7) * deep, beam: x < .06 ? on : Math.exp(-late * 60) * on, spark: on, age: Math.min(1, late * 3.2), seed: 0 });
+        scenes[1]({ turn, depth: .675 * cut, heat: (.075 + .035 * flash) * Math.min(1, x * 16), hot: on * (.35 + .65 * flash), beam: 1.15 * flash, spark: on, age: pulse, seed: n + 1 });
     }
 
-    // It loops while on screen until the visitor stops it. The button is enough control, so it also runs with reduced motion.
-    let running = true, inView = false, playing = 0, clock = 0, before = 0;
-    const drawRun = () => { $('replay').textContent = running ? word('Durdur', 'Stop') : word('Başlat', 'Start'); };
+    // It plays once when it comes on screen, then waits for the button. The button is enough control, so it also runs with reduced motion.
+    let running = true, inView = false, playing = 0, clock = 0, before = 0, slow = 0;
+    const drawRun = () => { $('replay').textContent = running ? word('Durdur', 'Stop') : clock ? clock < END ? word('Devam et', 'Continue') : word('Tekrar oynat', 'Play again') : word('Başlat', 'Start'); };
+    function goFlat() {
+        flat = true;
+        for (const id of ['cut_u', 'cut_b']) { $(id).removeAttribute('hidden'); $(id + '3').hidden = true; }
+    }
     function play() {
         cancelAnimationFrame(playing);
-        before = 0;
+        before = slow = 0;
         const step = now => {
-            clock = (clock + Math.min(.1, before ? (now - before) / 1000 : 0)) % LOOP;
-            before = now;
-            drawCut(clock);
             playing = requestAnimationFrame(step);
+            const passed = before ? now - before : 0;
+            // About 30 frames a second is enough and halves the work.
+            if (before && passed < 30) return;
+            before = now;
+            // Five slow frames in a row: this computer can't keep up with the 3D block, so show the flat drawing.
+            slow = passed > 100 ? slow + 1 : 0;
+            if (slow > 4 && !flat) goFlat();
+            clock = Math.min(END, clock + Math.min(100, passed) / 1000);
+            drawCut(clock);
+            if (clock === END) { cancelAnimationFrame(playing); running = false; drawRun(); }
         };
         if (running && inView) playing = requestAnimationFrame(step);
     }
@@ -235,22 +252,23 @@ function start() {
     }
 
     function drawTrain() {
-        const at = +$('slide').value, pulses = train(at), Y = v => 240 - 150 * v, w = 1000 / 16;
+        const at = +$('slide').value, pulses = train(at), Y = v => 240 - 150 * v, w = 1000 / 16 * pitch(at);
         nearest('train', $('slide'));
         let line = 'M0 240', removed = '';
         pulses.forEach(({ rise, base, peak, top, cooling }, i) => {
             const x = (i + .15) * w;
-            line += `L${x} ${Y(base)}V${Y(top)}` + cooling.map((v, k) => `L${x + ((k + 1) / 24) ** 2 * w} ${Y(v)}`).join('');
+            const wide = i < pulses.length - 1 ? w : tail(at) * w;
+            line += `L${x} ${Y(base)}V${Y(top)}` + cooling.map((v, k) => `L${x + ((k + 1) / 24) ** 2 * wide} ${Y(v)}`).join('');
             if (rise && peak >= 1) removed += `M${x} ${Y(1)}V${Y(peak)}`;
         });
         $('temp').setAttribute('d', line);
         $('removed').setAttribute('d', removed);
         const count = pulses.filter(p => p.rise && p.peak >= 1).length;
         $('r_removed').textContent = count + ' / ' + pulses.filter(p => p.rise).length;
-        $('r_train').textContent = !count ? word('Malzeme kopmaz, parça yalnızca ısınır.', 'Nothing comes off. The part only gets warmer.')
-            : at < 1 ? word('Malzeme kopar, ama arada ısı içeri yayılır.', 'Material comes off, but heat soaks in between pulses.')
-            : count < 8 ? word('Isı birikir, yalnızca son darbeler malzeme koparır.', 'The heat adds up, but only the last pulses remove material.')
-            : word('Isı birikir, sonra her darbe malzeme koparır.', 'The heat adds up, then every pulse removes material.');
+        $('r_train').textContent = !count ? word('Malzeme buharlaşmaz, parça yalnızca ısınır.', 'No material is removed. The part only gets warmer.')
+            : at < 1 ? word('Malzeme kalkar, ama arada ısıl enerji içeri yayılır.', 'Material is removed, but thermal energy diffuses into the part between pulses.')
+            : count < 8 ? word('Sıcaklık yükselir, yalnızca son darbeler malzeme kaldırır.', 'The temperature builds up, but only the last pulses remove material.')
+            : word('Sıcaklık yükselir, sonra her darbe malzeme kaldırır.', 'The temperature builds up, then every pulse removes material.');
     }
 
     // Like the block on the technology page: each laser turns while it is on screen, until the visitor stops it.
@@ -294,12 +312,12 @@ function start() {
     function drawPulse() {
         const ps = picoseconds(+$('ps').value);
         // The drawing stops at the shape of a 5 ps pulse; a true 10 ps one is almost a flat line.
-        const drawn = .3 * (5 / .3) ** ($('ps').value / 100), width = drawn / 1.763;
+        const drawn = .35 * (5 / .35) ** ($('ps').value / 100), width = drawn / 1.763;
         $('ps_out').textContent = ps < 1 ? number(ps * 1000) + ' fs' : number(ps, 1) + ' ps';
         $('ps').setAttribute('aria-valuetext', $('ps_out').textContent);
         $('r_peak').textContent = number(peak(200, ps)) + ' kW';
         let d = 'M0 250';
-        for (let x = 0; x <= 1000; x += 2) d += `L${x} ${250 - 240 * .3 / drawn / Math.cosh((x - 500) / 50 / width) ** 2}`;
+        for (let x = 0; x <= 1000; x += 2) d += `L${x} ${250 - 240 * .35 / drawn / Math.cosh((x - 500) / 50 / width) ** 2}`;
         $('pulse_shape').setAttribute('d', d + 'L1000 250Z');
     }
 
@@ -350,14 +368,18 @@ function start() {
     }
 
     function drawBurst() {
-        const watts = +document.querySelector('[name=power]:checked').value, ns = +$('ns').value, kHz = +$('khz').value;
+        const watts = +document.querySelector('[name=power]:checked').value, kHz = +$('khz').value, most = longest(kHz);
+        // Bursts must not run into each other, so a high rate shortens them.
+        if (+$('ns').value > most) $('ns').value = most;
+        const ns = +$('ns').value;
         const b = burst(watts, kHz, ns, +document.querySelector('[name=ghz]:checked').value);
         $('ns_out').textContent = number(ns) + ' ns';
         $('khz_out').textContent = number(kHz) + ' kHz';
         $('r_n').textContent = number(b.pulses);
         $('r_burst').textContent = number(b.burstUJ, 1) + ' µJ';
         $('r_pulse').textContent = number(b.pulseNJ, 1) + ' nJ';
-        $('r_note').textContent = b.limited ? word(`Darbe başına ${watts * 10} nJ sınırına ulaşıldı. Tam güç için burst'ü uzatın veya daha sık tekrarlayın.`, `Each pulse is at its ${watts * 10} nJ limit. For full power, use a longer burst or repeat it more often.`)
+        $('r_note').textContent = ns === most && most < 2000 ? word(`${number(kHz)} kHz'de burst en fazla ${number(most)} ns olabilir. Daha uzun bir burst için tekrarlama frekansını düşürün.`, `At ${number(kHz)} kHz a burst can last up to ${number(most)} ns. For a longer burst, lower the repetition rate.`)
+            : b.limited ? word(`Darbe başına ${watts * 10} nJ sınırına ulaşıldı. Tam güç için burst'ü uzatın veya daha sık tekrarlayın.`, `Each pulse is at its ${watts * 10} nJ limit. For full power, use a longer burst or repeat it more often.`)
             : word('* Standart frekans 2 GHz. 1–2 GHz arasını siparişte seçersiniz, 4 GHz isteğe bağlıdır.', '* 2 GHz is standard. You choose 1 to 2 GHz at order; 4 GHz is an option.');
 
         // 10 µs across 1000 units; bar and line heights follow the energy per pulse (LP30 limit: 300 nJ).
@@ -365,7 +387,7 @@ function start() {
         let train = 'M0 80H1000';
         for (let x = 0; x < 999; x += period) train += `M${x} 80V${80 - high}H${Math.min(1000, x + width)}V80Z`;
         $('train').setAttribute('d', train);
-        const lines = b.pulses / 50, span = ns / 1500 * 1000;
+        const lines = b.pulses / 50, span = ns / 2000 * 1000;
         $('zoom').setAttribute('d', `M0 84L0 245H${span}L${width} 84Z`);
         let pulses = '';
         for (let i = 0; i < lines; i++) pulses += `M${(i + .5) * span / lines} 245v${-tall}`;
@@ -382,7 +404,7 @@ function start() {
         else if (el.matches('#nav a')) openMenu(false);
         else if (el.dataset.lang) { try { localStorage.setItem('lumos-lang', el.dataset.lang); } catch { /* private mode: the choice lasts for this visit */ } setLang(el.dataset.lang); }
         else if (el.dataset.go) go(+el.dataset.go);
-        else if (el.id === 'replay') { running = !running; drawRun(); play(); }
+        else if (el.id === 'replay') { running = !running; if (clock === END) clock = 0; drawRun(); play(); }
         else if (el.matches('.spin')) { const s = shows[el.dataset.show]; s.stopped = !s.stopped; s.label(); if (s.stopped) s.video.pause(); else s.play(); }
         else if (el.dataset.app) openDetail(() => appDetail(APPS.find(a => a.id === el.dataset.app)));
         else if (el.matches('.close')) $('detail').close();
@@ -415,8 +437,7 @@ function start() {
     if (linked >= 0) { if (stage) go(linked); else if ($('products')) $(PRODUCTS[linked].id).scrollIntoView(); }
     if ($('cut_u')) {
         scenes = ['cut_u3', 'cut_b3'].map(id => cut3d($(id)));
-        flat = scenes.includes(null);
-        if (flat) for (const id of ['cut_u', 'cut_b']) { $(id).removeAttribute('hidden'); $(id + '3').hidden = true; }
+        if (scenes.includes(null)) goFlat();
         drawCut(0);
         addEventListener('resize', () => drawCut(clock));
         new IntersectionObserver(([x]) => { inView = x.isIntersecting; play(); }, { threshold: .2 }).observe($('cut_u').parentElement);

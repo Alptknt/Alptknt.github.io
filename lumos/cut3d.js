@@ -81,7 +81,8 @@ function cut3d(canvas) {
     gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0);
     const at = Object.fromEntries(names.map(n => [n, gl.getUniformLocation(program, n)]));
     return values => {
-        const sharp = Math.min(2, Math.max(1.5, devicePixelRatio)), w = Math.round(canvas.clientWidth * sharp), h = Math.round(canvas.clientHeight * sharp);
+        // Every pixel is costly, so sharp screens get no extra ones.
+        const sharp = 1.25, w = Math.round(canvas.clientWidth * sharp), h = Math.round(canvas.clientHeight * sharp);
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
         gl.uniform2f(at.res, w, h);
         for (const n of names.slice(1)) gl.uniform1f(at[n], values[n]);
